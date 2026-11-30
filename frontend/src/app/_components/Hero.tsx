@@ -52,9 +52,9 @@ export default function Hero() {
               id="hero-title"
               className="font-display text-text1 text-center text-[clamp(2.5rem,6.5vw,4.75rem)] leading-[0.95] font-black tracking-tight italic lg:text-left"
             >
-              Transforme a sua foto em um{" "}
+              Reinvente-se <br />
               <span className="from-marca to-text1 bg-linear-to-r bg-clip-text pr-2 text-transparent">
-                retrato profissional.
+                com uma única foto sua.
               </span>
             </h1>
 

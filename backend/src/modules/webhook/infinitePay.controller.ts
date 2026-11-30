@@ -73,26 +73,29 @@ export class InfinitePayController {
 
       const metodo = mapInfinitePayMethod(verificacao.captureMethod);
 
-      const pagamentoAtualizado = await pagamentoService.markAsPaid(pagamento.id, {
-        paidAt: new Date(),
-        metodo,
-        metadata: {
-          ...(pagamento.metadata &&
-          typeof pagamento.metadata === "object" &&
-          !Array.isArray(pagamento.metadata)
-            ? pagamento.metadata
-            : {}),
-          webhook: {
-            transaction_nsu,
-            order_nsu,
-            invoice_slug,
-            amount: verificacao.amount,
-            paid_amount: verificacao.paidAmount,
-            capture_method: verificacao.captureMethod,
-            receivedAt: new Date().toISOString(),
+      const pagamentoAtualizado = await pagamentoService.markAsPaid(
+        pagamento.id,
+        {
+          paidAt: new Date(),
+          metodo,
+          metadata: {
+            ...(pagamento.metadata &&
+            typeof pagamento.metadata === "object" &&
+            !Array.isArray(pagamento.metadata)
+              ? pagamento.metadata
+              : {}),
+            webhook: {
+              transaction_nsu,
+              order_nsu,
+              invoice_slug,
+              amount: verificacao.amount,
+              paid_amount: verificacao.paidAmount,
+              capture_method: verificacao.captureMethod,
+              receivedAt: new Date().toISOString(),
+            },
           },
         },
-      });
+      );
 
       if (!pagamentoAtualizado) {
         return res.status(200).json({
