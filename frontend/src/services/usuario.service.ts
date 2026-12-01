@@ -1,4 +1,5 @@
 import { ApiError } from "@/types/error";
+import type { RastreioPagamento } from "@/types/pagamento";
 import { Usuario } from "@/types/usuario";
 
 export class UsuarioService {
@@ -29,13 +30,20 @@ export class UsuarioService {
     email: string,
     password: string,
     confirmPassword: string,
+    rastreio?: RastreioPagamento,
   ): Promise<string | ApiError> {
     try {
       const response = await fetch(`${this.baseUrl}/usuario/registro`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nome, email, password, confirmPassword }),
+        body: JSON.stringify({
+          nome,
+          email,
+          password,
+          confirmPassword,
+          rastreio,
+        }),
       });
 
       const data = await response.json();

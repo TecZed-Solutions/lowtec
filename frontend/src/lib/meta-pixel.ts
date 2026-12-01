@@ -1,6 +1,7 @@
 import { PRODUCT } from "@/config/product";
 import { precoFinal } from "@/lib/utils";
 import {
+  EventoPersonalizado,
   EventoPixel,
   Fbq,
   Origem,
@@ -64,6 +65,13 @@ export function rastrear(
   parametros: ParametrosEvento = {},
 ) {
   pixel()?.("track", evento, parametros);
+}
+
+export function rastrearPersonalizado(
+  evento: EventoPersonalizado,
+  parametros: ParametrosEvento = {},
+) {
+  pixel()?.("trackCustom", evento, parametros);
 }
 
 export function rastrearPagina(caminho: string) {

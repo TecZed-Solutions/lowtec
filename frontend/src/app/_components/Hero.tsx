@@ -1,11 +1,26 @@
-import { ArrowRight, LockKeyhole, MessageCircle, Zap } from "lucide-react";
+import {
+  ArrowRight,
+  DollarSign,
+  LockKeyhole,
+  MessageCircle,
+  Zap,
+} from "lucide-react";
 
 import CtaButton from "@/components/CtaButton";
 import Header from "@/components/Header";
 import HeroPattern from "@/components/hero/HeroPattern";
 import ProductShowcase from "@/components/hero/ProductShowcase";
+import { PRODUCT } from "@/config/product";
+import { formatarMoeda } from "@/lib/utils";
+
+const temDesconto = Number(PRODUCT.discount) > 0;
 
 const items = [
+  {
+    icon: DollarSign,
+    title: "Pagamento único",
+    description: "Pague uma vez e tenha acesso vitalício",
+  },
   {
     icon: LockKeyhole,
     title: "Compra segura",
@@ -64,13 +79,26 @@ export default function Hero() {
               seu rosto. É só escolher, copiar e colar na IA.
             </p>
 
-            <div className="motion-safe:animate-fade-in-up flex flex-col items-center gap-5 lg:items-start">
-              <CtaButton href="/checkout">
-                Adquirir agora
-                <ArrowRight className="transition-transform group-hover:translate-x-1" />
-              </CtaButton>
+            <div className="motion-safe:animate-fade-in-up flex flex-col items-center gap-7 lg:items-start">
+              <div className="flex w-full flex-col items-center justify-between gap-4 sm:flex-row">
+                <p className="text-text3 flex flex-wrap items-baseline justify-center gap-x-2 text-sm lg:justify-start">
+                  {temDesconto && (
+                    <span>
+                      De <s>{formatarMoeda(PRODUCT.valor)}</s> por
+                    </span>
+                  )}
+                  <span className="font-display text-marca text-3xl leading-none font-black tracking-tight italic">
+                    {formatarMoeda(PRODUCT.valor, PRODUCT.discount)}
+                  </span>
+                </p>
 
-              <div className="grid w-full max-w-lg grid-cols-1 gap-3 sm:grid-cols-3">
+                <CtaButton href="/checkout">
+                  Adquirir agora
+                  <ArrowRight className="transition-transform group-hover:translate-x-1" />
+                </CtaButton>
+              </div>
+
+              <div className="grid w-full max-w-lg grid-cols-2 gap-3 sm:grid-cols-2">
                 {items.map((item, index) => {
                   const Icon = item.icon;
                   return (

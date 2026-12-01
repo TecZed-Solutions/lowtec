@@ -13,7 +13,12 @@ import { LEGAL_ROTA } from "@/config/legal";
 import { PRODUCT } from "@/config/product";
 import { UsuarioContext } from "@/contexts/UsuarioContext";
 import { useAuth } from "@/hooks/useAuth";
-import { PARAMETROS_META, dadosRastreio, rastrear } from "@/lib/meta-pixel";
+import {
+  PARAMETROS_META,
+  dadosRastreio,
+  rastrear,
+  rastrearPersonalizado,
+} from "@/lib/meta-pixel";
 import { iniciais } from "@/lib/utils";
 import { compraService } from "@/services/compra.service";
 import { pagamentoService } from "@/services/pagamento.service";
@@ -40,6 +45,7 @@ export default function FinalizarCompra() {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const checkoutRastreado = useRef(false);
+  const cadastroRastreado = useRef(false);
 
   useEffect(() => {
     if (checkoutRastreado.current) return;
@@ -74,6 +80,12 @@ export default function FinalizarCompra() {
     return () => window.removeEventListener("pageshow", restaurar);
   }, []);
 
+  const handleEntrar = () => {
+    if (cadastroRastreado.current) return;
+    cadastroRastreado.current = true;
+    rastrearPersonalizado("InitiateRegistration", PARAMETROS_META);
+  };
+
   const handlePagar = async () => {
     setErro(null);
     setEnviando(true);
@@ -107,7 +119,7 @@ export default function FinalizarCompra() {
         <AuthDialog
           redirecionarPara={null}
           trigger={
-            <Button className="w-full py-3.5">
+            <Button className="w-full py-3.5" onClick={handleEntrar}>
               Entrar para comprar
               <ArrowRight
                 className="size-4 transition-transform group-hover:translate-x-1"

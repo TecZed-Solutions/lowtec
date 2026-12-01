@@ -28,6 +28,7 @@ import {
 import { LEGAL_ROTA } from "@/config/legal";
 import { UsuarioContext } from "@/contexts/UsuarioContext";
 import { useAuth } from "@/hooks/useAuth";
+import { dadosRastreio } from "@/lib/meta-pixel";
 import { MENSAGEM_SENHA, senhaValida } from "@/lib/utils";
 import { usuarioService } from "@/services/usuario.service";
 import logoSubmark from "@public/logo_submark.svg";
@@ -147,6 +148,7 @@ export default function AuthDialog({
       email,
       senha,
       confirmarSenha,
+      dadosRastreio(),
     );
 
     setEnviando(false);

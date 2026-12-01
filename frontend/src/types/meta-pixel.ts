@@ -9,7 +9,12 @@ export interface Fbq {
 }
 
 export type EventoPixel =
-  "PageView" | "ViewContent" | "InitiateCheckout" | "AddPaymentInfo";
+  | "PageView"
+  | "ViewContent"
+  | "InitiateCheckout"
+  | "AddPaymentInfo";
+
+export type EventoPersonalizado = "InitiateRegistration";
 
 export type ParametrosEvento = Record<string, string | number | string[]>;
 
