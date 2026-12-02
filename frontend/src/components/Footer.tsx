@@ -6,6 +6,7 @@ import { LEGAL_ROTA } from "@/config/legal";
 import { NAVIGATION } from "@/config/navigation";
 import logoSubmark from "@public/logo_submark.svg";
 import logoTeczed from "@public/teczed_logo.svg";
+import { CONTACTS } from "@/config/contacts";
 
 export default function Footer() {
   return (
@@ -46,6 +47,35 @@ export default function Footer() {
               ))}
             </ul>
           </nav>
+
+          <div className="flex max-w-full min-w-0 flex-col items-center gap-4 lg:items-start">
+            <dl className="flex max-w-full flex-col gap-4 text-left">
+              {Object.values(CONTACTS).map((contact) => (
+                <div key={contact.label} className="flex items-center gap-3">
+                  <span className="bg-marca/10 text-marca flex size-9 shrink-0 items-center justify-center rounded-lg">
+                    <contact.icon aria-hidden="true" className="size-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <dt className="text-text3 text-xs">{contact.label}</dt>
+                    <dd className="text-text2 mt-0.5 text-sm break-all">
+                      {contact.href ? (
+                        <a
+                          href={contact.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:text-marca focus-visible:outline-marca rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-4"
+                        >
+                          {contact.value}
+                        </a>
+                      ) : (
+                        contact.value
+                      )}
+                    </dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
 
         <div className="mt-12 flex flex-col items-center gap-4 border-t border-dashed border-white/10 pt-8 text-xs sm:flex-row sm:justify-between">
