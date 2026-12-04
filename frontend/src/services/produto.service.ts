@@ -18,7 +18,7 @@ export class ProdutoService {
         return { message: data?.message || "Erro ao baixar o produto." };
       }
 
-      return data.downloadUrl;
+      return data;
     } catch (error) {
       console.error("Erro inesperado ao baixar o produto:", error);
       return { message: "Não foi possível conectar ao servidor." };

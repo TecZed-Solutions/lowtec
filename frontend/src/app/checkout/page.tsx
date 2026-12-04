@@ -51,7 +51,7 @@ export default function CheckoutPage() {
         </p>
       </header>
 
-      <main className="mx-auto max-w-5xl px-6 py-10 lg:py-14">
+      <main className="mx-auto max-w-5xl px-6 py-8 lg:py-14">
         <Link
           href="/#comprar"
           className="font-ui text-text2 hover:text-marca inline-flex items-center gap-1.5 text-sm font-bold transition-colors"
@@ -61,46 +61,48 @@ export default function CheckoutPage() {
         </Link>
 
         <h1 className="font-display text-text1 mt-4 text-[clamp(2rem,4vw,2.75rem)] leading-none font-black tracking-tight italic">
-          Resumo do{" "}
+          Finalizar{" "}
           <span className="from-marca to-text1 bg-linear-to-r bg-clip-text pr-2 text-transparent">
-            pedido
+            compra
           </span>
         </h1>
         <p className="text-text2 mt-3">
-          Confira os detalhes antes de ir para o pagamento.
+          Confira seu pedido e siga para o pagamento com Pix ou cartão.
         </p>
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="mt-8 grid gap-6 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-8">
           <section
-            aria-labelledby="checkout-produto"
-            className="bg-cartao rounded-xl p-6 ring-1 ring-white/10 sm:p-8"
+            aria-labelledby="checkout-pedido"
+            className="bg-cartao rounded-xl p-6 ring-1 ring-white/10 sm:p-8 lg:self-start"
           >
+            <h2 id="checkout-pedido" className="sr-only">
+              Seu pedido
+            </h2>
+
             <div className="flex items-center gap-5">
-              <div className="bg-fundo2 relative w-20 shrink-0 overflow-hidden rounded-r-md shadow-[10px_16px_40px_-16px_rgba(0,0,0,0.9)] ring-1 ring-white/10 sm:w-24">
+              <div className="bg-fundo2 relative w-16 shrink-0 overflow-hidden rounded-r-md shadow-[10px_16px_40px_-16px_rgba(0,0,0,0.9)] ring-1 ring-white/10 sm:w-24">
                 <Image
                   src={capaEbook}
                   alt="Capa do e-book Você em 100 versões"
                   width={1055}
                   height={1491}
                   sizes="6rem"
+                  loading="eager"
                   className="h-auto w-full"
                 />
               </div>
 
               <div className="min-w-0">
-                <h2
-                  id="checkout-produto"
-                  className="font-display text-text1 text-2xl leading-tight font-black tracking-tight italic sm:text-3xl"
-                >
+                <p className="font-display text-text1 text-2xl leading-tight font-black tracking-tight italic sm:text-3xl">
                   {PRODUCT.name}
-                </h2>
+                </p>
                 <p className="text-text3 mt-2 text-sm">
-                  E-book digital · Quantidade: 1
+                  E-book digital · Acesso imediato
                 </p>
               </div>
             </div>
 
-            <div className="mt-8 border-t border-dashed border-white/10 pt-6">
+            <div className="mt-8 hidden border-t border-dashed border-white/10 pt-6 lg:block">
               <h3 className="font-ui text-text1 text-sm font-bold">
                 O que está incluso
               </h3>
@@ -122,20 +124,8 @@ export default function CheckoutPage() {
                 ))}
               </ul>
             </div>
-          </section>
 
-          <section
-            aria-labelledby="checkout-pagamento"
-            className="bg-cartao ring-marca/30 rounded-xl p-6 ring-1 lg:sticky lg:top-8 lg:self-start"
-          >
-            <h2
-              id="checkout-pagamento"
-              className="font-display text-text1 text-2xl font-black tracking-tight italic"
-            >
-              Pagamento
-            </h2>
-
-            <dl className="mt-5 grid gap-3 text-sm">
+            <dl className="mt-6 grid gap-3 border-t border-dashed border-white/10 pt-6 text-sm lg:mt-8">
               {linhas.map(({ label, value }) => (
                 <div key={label} className="flex items-center justify-between">
                   <dt className="text-text3">{label}</dt>
@@ -143,18 +133,31 @@ export default function CheckoutPage() {
                 </div>
               ))}
               <div className="mt-2 flex items-end justify-between border-t border-dashed border-white/10 pt-4">
-                <dt className="font-ui text-text1 font-bold">Total</dt>
+                <dt className="font-ui text-text1 font-bold">
+                  Total
+                  <span className="text-text3 block text-xs font-normal">
+                    Pagamento único
+                  </span>
+                </dt>
                 <dd className="font-display text-marca text-4xl leading-none font-black tracking-tight italic">
                   {formatarMoeda(PRODUCT.valor, PRODUCT.discount)}
                 </dd>
               </div>
             </dl>
+          </section>
 
-            <p className="text-text3 mt-2 text-right text-xs">
-              Pagamento único
-            </p>
+          <section
+            aria-labelledby="checkout-dados"
+            className="bg-cartao ring-marca/30 rounded-xl p-6 ring-1 sm:p-8"
+          >
+            <h2
+              id="checkout-dados"
+              className="font-display text-text1 text-2xl font-black tracking-tight italic"
+            >
+              Seus dados
+            </h2>
 
-            <div className="mt-6">
+            <div className="mt-5">
               <FinalizarCompra />
             </div>
 

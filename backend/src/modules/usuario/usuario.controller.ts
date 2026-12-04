@@ -61,7 +61,9 @@ export class UsuarioController {
           .json({ message: "E-mail, nome e senha são obrigatórios." });
       }
 
-      if (!isValidEmail(email)) {
+      const emailLowerCase = email.toLowerCase();
+
+      if (!isValidEmail(emailLowerCase)) {
         return res.status(400).json({
           message: "E-mail inválido.",
         });
@@ -86,7 +88,7 @@ export class UsuarioController {
         });
       }
 
-      const usuarioExistente = await usuarioService.findByEmail(email);
+      const usuarioExistente = await usuarioService.findByEmail(emailLowerCase);
 
       // Usuário já existe
       if (usuarioExistente) {
@@ -224,7 +226,9 @@ export class UsuarioController {
         });
       }
 
-      const usuario = await usuarioService.findByEmail(email);
+      const emailLowerCase = email.toLowerCase();
+
+      const usuario = await usuarioService.findByEmail(emailLowerCase);
 
       if (!usuario) {
         return res.status(401).json({
@@ -403,13 +407,15 @@ export class UsuarioController {
         });
       }
 
-      if (!isValidEmail(email)) {
+      const emailLowerCase = email.toLowerCase();
+
+      if (!isValidEmail(emailLowerCase)) {
         return res.status(400).json({
           message: "E-mail inválido.",
         });
       }
 
-      const usuario = await usuarioService.findByEmail(email);
+      const usuario = await usuarioService.findByEmail(emailLowerCase);
 
       if (!usuario) {
         return res.status(404).json({
@@ -470,7 +476,9 @@ export class UsuarioController {
         });
       }
 
-      const usuario = await usuarioService.findByEmail(email);
+      const emailLowerCase = email.toLowerCase();
+
+      const usuario = await usuarioService.findByEmail(emailLowerCase);
 
       if (!usuario) {
         return res.status(400).json({
@@ -523,6 +531,9 @@ export class UsuarioController {
           message: "E-mail, senha e confirmação de senha são obrigatórios.",
         });
       }
+
+      const emailLowerCase = email.toLowerCase();
+
       if (!isValidPassword(password)) {
         return res.status(400).json({
           message:
@@ -536,7 +547,7 @@ export class UsuarioController {
         });
       }
 
-      const usuario = await usuarioService.findByEmail(email);
+      const usuario = await usuarioService.findByEmail(emailLowerCase);
 
       if (!usuario) {
         return res.status(404).json({
@@ -567,7 +578,7 @@ export class UsuarioController {
       }
       const hashedPassword = await bcrypt.hash(password, 10);
 
-      await usuarioService.updateSenha(email, hashedPassword);
+      await usuarioService.updateSenha(emailLowerCase, hashedPassword);
 
       await usuarioService.updateToken(usuario.id, {
         resetPasswordToken: null,

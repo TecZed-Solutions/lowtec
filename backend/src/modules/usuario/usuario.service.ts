@@ -1,9 +1,10 @@
-import { Usuario } from "@prisma/client";
+import { Provider, Usuario } from "@prisma/client";
 import prisma from "../../config/prisma.js";
 import {
   AtualizarFotoUsuarioDTO,
   AtualizarPerfilUsuarioDTO,
   AtualizarTokenUsuarioDTO,
+  CriarUsuarioCheckoutDTO,
   CriarUsuarioGoogleDTO,
   CriarUsuarioLocalDTO,
 } from "../../types/usuario.js";
@@ -24,9 +25,10 @@ export class UsuarioService {
 
   async getInfoUsuario(
     id: string,
-  ): Promise<
-    Pick<Usuario, "id" | "nome" | "email" | "imageUrl" | "phone" | "provider"> | null
-  > {
+  ): Promise<Pick<
+    Usuario,
+    "id" | "nome" | "email" | "imageUrl" | "phone" | "provider"
+  > | null> {
     return prisma.usuario.findUnique({
       where: { id },
       select: {
@@ -62,6 +64,19 @@ export class UsuarioService {
 
     return prisma.usuario.create({
       data,
+    });
+  }
+
+  // Conta criada pelo checkout sem login: local, sem senha e com e-mail não
+  // verificado. Não gera sessão nem token de confirmação.
+  async createCheckout(data: CriarUsuarioCheckoutDTO): Promise<Usuario> {
+    return prisma.usuario.create({
+      data: {
+        ...data,
+        password: null,
+        provider: Provider.LOCAL,
+        emailVerified: false,
+      },
     });
   }
 

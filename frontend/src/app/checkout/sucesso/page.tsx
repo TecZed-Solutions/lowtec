@@ -9,10 +9,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-function numeroPedido(orderNsu: unknown) {
-  if (typeof orderNsu !== "string") return null;
-  const id = /^pedido-([0-9a-f-]{36})$/i.exec(orderNsu)?.[1];
-  return id ? id.slice(0, 8).toUpperCase() : null;
+const FORMATO_PAGAMENTO =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const FORMATO_CHAVE = /^[\w-]{32,128}$/;
+
+function parametro(valor: unknown, formato: RegExp) {
+  return typeof valor === "string" && formato.test(valor) ? valor : null;
 }
 
 function comprovanteSeguro(receiptUrl: unknown) {
@@ -34,12 +36,13 @@ export default async function PagamentoSucessoPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const { order_nsu, receipt_url } = await searchParams;
+  const { pagamento, chave, receipt_url } = await searchParams;
 
   return (
     <AuthPageShell>
       <PagamentoSucesso
-        pedido={numeroPedido(order_nsu)}
+        pagamentoId={parametro(pagamento, FORMATO_PAGAMENTO)}
+        chave={parametro(chave, FORMATO_CHAVE)}
         comprovante={comprovanteSeguro(receipt_url)}
       />
     </AuthPageShell>

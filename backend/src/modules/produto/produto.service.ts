@@ -11,43 +11,7 @@ export class ProdutoService {
     });
   }
 
-  private getDownloadKey(downloadUrl: string): string {
-    if (!downloadUrl.trim()) {
-      throw new Error("Arquivo de download não configurado para o produto.");
-    }
-
-    // Chaves do R2 são usadas diretamente, sem buscar URLs externas.
-    if (!/^[a-z][a-z\d+.-]*:/i.test(downloadUrl)) {
-      return downloadUrl;
-    }
-
-    if (!R2_PUBLIC_URL) {
-      throw new Error(
-        "R2_PUBLIC_URL não configurado para resolver a URL do produto.",
-      );
-    }
-
-    const url = new URL(downloadUrl);
-    const baseUrl = new URL(`${R2_PUBLIC_URL.replace(/\/+$/, "")}/`);
-
-    if (
-      !["http:", "https:"].includes(url.protocol) ||
-      url.origin !== baseUrl.origin ||
-      !url.pathname.startsWith(baseUrl.pathname)
-    ) {
-      throw new Error("A URL do produto não pertence ao R2 configurado.");
-    }
-
-    const key = decodeURIComponent(url.pathname.slice(baseUrl.pathname.length));
-
-    if (!key) {
-      throw new Error("A URL do produto não contém uma chave de arquivo.");
-    }
-
-    return key;
-  }
-
-  async download(usuarioId: string, produtoId: string, signal?: AbortSignal) {
+  async downloadWithAuth(usuarioId: string, produtoId: string) {
     if (!usuarioId || !produtoId) {
       throw new Error("Usuário e produto são obrigatórios para o download.");
     }
@@ -74,14 +38,34 @@ export class ProdutoService {
       return null;
     }
 
-    signal?.throwIfAborted();
+    return await r2Service.getDownloadUrl(compra.produto.downloadUrl);
+  }
 
-    const key = this.getDownloadKey(compra.produto.downloadUrl);
+  // Download autorizado pela chave do pedido (página de sucesso), sem sessão:
+  // só libera produtos que pertencem a este pagamento e com ele já pago.
+  async downloadWithoutAuth(pagamentoId: string, produtoId: string) {
+    const compra = await prisma.compra.findFirst({
+      where: {
+        pagamentoId,
+        produtoId,
+        pagamento: {
+          status: StatusPagamento.PAID,
+        },
+      },
+      select: {
+        produto: {
+          select: {
+            downloadUrl: true,
+          },
+        },
+      },
+    });
 
-    return {
-      downloadUrl: await r2Service.getDownloadUrl(key),
-      expiresIn: 60,
-    };
+    if (!compra) {
+      return null;
+    }
+
+    return await r2Service.getDownloadUrl(compra.produto.downloadUrl);
   }
 }
 

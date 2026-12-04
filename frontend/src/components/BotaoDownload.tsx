@@ -6,15 +6,19 @@ import { Download } from "lucide-react";
 import Button from "@/components/Button";
 import FormAlert from "@/components/FormAlert";
 import { cn } from "@/lib/utils";
+import { pagamentoService } from "@/services/pagamento.service";
 import { produtoService } from "@/services/produto.service";
+import type { AcessoPedido } from "@/types/pagamento";
 
 interface BotaoDownloadProps {
   produtoId: string;
+  acesso?: AcessoPedido;
   className?: string;
 }
 
 export default function BotaoDownload({
   produtoId,
+  acesso,
   className,
 }: BotaoDownloadProps) {
   const [baixando, setBaixando] = useState(false);
@@ -24,7 +28,9 @@ export default function BotaoDownload({
     setErro(null);
     setBaixando(true);
 
-    const resultado = await produtoService.download(produtoId);
+    const resultado = acesso
+      ? await pagamentoService.downloadPedido(acesso, produtoId)
+      : await produtoService.download(produtoId);
 
     setBaixando(false);
 

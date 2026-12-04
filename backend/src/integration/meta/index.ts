@@ -4,6 +4,7 @@ import { RastreioPagamento, Utm } from "../../types/pagamento.js";
 import { Pagamento } from "@prisma/client";
 import { usuarioService } from "../../modules/usuario/usuario.service.js";
 import { compraService } from "../../modules/compra/compra.service.js";
+import { telefoneInternacional } from "../../utils/telefone.js";
 
 const VERSAO_API = "v26.0";
 const FORMATO_COOKIE_META = /^fb\.[0-2]\.\d{10,13}\.[\w.-]+$/;
@@ -102,18 +103,6 @@ function partesNome(nome: string) {
     .filter(Boolean);
 }
 
-// A Meta espera só dígitos, com o código do país (55).
-function telefone(phone: string | null) {
-  const digitos = phone?.replace(/\D/g, "") ?? "";
-  if (digitos.length === 10 || digitos.length === 11) return `55${digitos}`;
-  if (
-    (digitos.length === 12 || digitos.length === 13) &&
-    digitos.startsWith("55")
-  )
-    return digitos;
-  return undefined;
-}
-
 function urlFrontend(caminho = "/") {
   try {
     return process.env.FRONTEND_URL
@@ -127,7 +116,8 @@ function urlFrontend(caminho = "/") {
 function dadosUsuario(usuario: UsuarioMeta, rastreio: RastreioPagamento) {
   const [firstName, ...sobrenomes] = partesNome(usuario.nome);
   const lastName = sobrenomes.at(-1);
-  const phone = telefone(usuario.phone);
+  // A Meta espera só dígitos, com o código do país (55).
+  const phone = telefoneInternacional(usuario.phone);
 
   return {
     em: [sha256(usuario.email.trim().toLowerCase())],

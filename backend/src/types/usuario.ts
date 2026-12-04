@@ -9,6 +9,12 @@ export interface CriarUsuarioLocalDTO {
   emailVerificationExpiresAt: Date;
 }
 
+export interface CriarUsuarioCheckoutDTO {
+  nome: string;
+  email: string;
+  phone: string;
+}
+
 export interface CriarUsuarioGoogleDTO {
   nome: string;
   email: string;

@@ -11,6 +11,12 @@ import {
 } from "../../types/pagamento.js";
 
 export class PagamentoService {
+  async findById(id: string): Promise<Pagamento | null> {
+    return prisma.pagamento.findUnique({
+      where: { id },
+    });
+  }
+
   async findPagamentoByGatewayId(gatewayId: string): Promise<Pagamento | null> {
     return prisma.pagamento.findUnique({
       where: { gatewayId },

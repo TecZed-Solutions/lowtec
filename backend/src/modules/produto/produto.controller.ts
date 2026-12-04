@@ -102,7 +102,10 @@ export class ProdutoController {
     res.once("close", abortDownload);
 
     try {
-      const arquivo = await produtoService.download(req.usuario.id, produtoId);
+      const arquivo = await produtoService.downloadWithAuth(
+        req.usuario.id,
+        produtoId,
+      );
 
       if (!arquivo) {
         return res.status(404).json({

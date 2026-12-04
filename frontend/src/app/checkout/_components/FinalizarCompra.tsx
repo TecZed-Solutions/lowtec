@@ -1,18 +1,27 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, LoaderCircle } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  LoaderCircle,
+  Mail,
+  Smartphone,
+  UserRound,
+} from "lucide-react";
 
-import AuthDialog from "@/components/auth/AuthDialog";
+import AuthDialogLazy from "@/components/auth/AuthDialogLazy";
 import Button from "@/components/Button";
 import CtaButton from "@/components/CtaButton";
 import FormAlert from "@/components/FormAlert";
+import Input from "@/components/Input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LEGAL_ROTA } from "@/config/legal";
 import { PRODUCT } from "@/config/product";
 import { UsuarioContext } from "@/contexts/UsuarioContext";
 import { useAuth } from "@/hooks/useAuth";
+import { useMask } from "@/hooks/useMask";
 import {
   PARAMETROS_META,
   dadosRastreio,
@@ -22,6 +31,7 @@ import {
 import { iniciais } from "@/lib/utils";
 import { compraService } from "@/services/compra.service";
 import { pagamentoService } from "@/services/pagamento.service";
+import type { DadosComprador } from "@/types/pagamento";
 
 function Verificando({ texto }: { texto: string }) {
   return (
@@ -38,8 +48,52 @@ function Verificando({ texto }: { texto: string }) {
   );
 }
 
+function BotaoPagamento({
+  enviando,
+  ...props
+}: { enviando: boolean } & ComponentProps<"button">) {
+  return (
+    <Button isLoading={enviando} className="w-full py-3.5" {...props}>
+      {enviando ? "Gerando pagamento…" : "Ir para o pagamento"}
+      {!enviando && (
+        <ArrowRight
+          className="size-4 transition-transform group-hover:translate-x-1"
+          aria-hidden="true"
+        />
+      )}
+    </Button>
+  );
+}
+
+function AvisoPagamento() {
+  return (
+    <>
+      <p className="text-text3 text-center text-xs leading-relaxed">
+        Ao continuar, você concorda com os{" "}
+        <Link
+          href={`${LEGAL_ROTA}#termos`}
+          target="_blank"
+          className="text-text2 hover:text-marca underline underline-offset-4"
+        >
+          Termos de Uso
+        </Link>{" "}
+        e declara ter lido a{" "}
+        <Link
+          href={`${LEGAL_ROTA}#privacidade`}
+          target="_blank"
+          className="text-text2 hover:text-marca underline underline-offset-4"
+        >
+          Política de Privacidade
+        </Link>
+        .
+      </p>
+    </>
+  );
+}
+
 export default function FinalizarCompra() {
   const { usuario, carregando } = useAuth(UsuarioContext);
+  const { phone: mascararTelefone } = useMask();
   const usuarioId = usuario?.id;
   const [jaComprou, setJaComprou] = useState<boolean | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -80,21 +134,26 @@ export default function FinalizarCompra() {
     return () => window.removeEventListener("pageshow", restaurar);
   }, []);
 
-  const handleEntrar = () => {
+  const handleInicioDados = () => {
     if (cadastroRastreado.current) return;
     cadastroRastreado.current = true;
     rastrearPersonalizado("InitiateRegistration", PARAMETROS_META);
   };
 
-  const handlePagar = async () => {
+  const handlePagar = async (comprador?: DadosComprador) => {
     setErro(null);
     setEnviando(true);
     rastrear("AddPaymentInfo", PARAMETROS_META);
 
-    const resultado = await pagamentoService.create(
-      PRODUCT.id,
-      dadosRastreio(),
-    );
+    const rastreio = dadosRastreio();
+    const resultado =
+      !usuario && comprador
+        ? await pagamentoService.createWithoutUser(
+            PRODUCT.id,
+            comprador,
+            rastreio,
+          )
+        : await pagamentoService.create(PRODUCT.id, rastreio);
 
     if (typeof resultado !== "string") {
       setEnviando(false);
@@ -105,29 +164,97 @@ export default function FinalizarCompra() {
     window.location.assign(resultado);
   };
 
+  const handleContinuar = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const dados = new FormData(event.currentTarget);
+    const nome = String(dados.get("nome")).trim();
+    const email = String(dados.get("email")).trim();
+    const celular = String(dados.get("celular")).replace(/\D/g, "");
+
+    if (!nome) {
+      setErro("Informe o seu nome.");
+      return;
+    }
+
+    if (celular.length < 10) {
+      setErro("Informe o celular completo, com DDD.");
+      return;
+    }
+
+    await handlePagar({ nome, email, phone: celular });
+  };
+
   if (carregando) {
     return <Verificando texto="Verificando sua sessão…" />;
   }
 
   if (!usuario) {
     return (
-      <div className="grid gap-4">
-        <p className="text-text2 text-center text-sm">
-          Entre na sua conta para concluir a compra. O e-book fica salvo na sua
-          Área do Usuário.
+      <div className="grid gap-6">
+        <form
+          onSubmit={handleContinuar}
+          onFocus={handleInicioDados}
+          className="grid gap-4"
+        >
+          <Input
+            id="checkout-nome"
+            label="Nome completo"
+            icon={UserRound}
+            type="text"
+            name="nome"
+            autoComplete="name"
+            placeholder="Seu nome"
+            required
+          />
+          <Input
+            id="checkout-email"
+            label="E-mail"
+            icon={Mail}
+            type="email"
+            name="email"
+            autoComplete="email"
+            placeholder="voce@email.com"
+            hint="O acesso ao e-book fica vinculado a este e-mail."
+            required
+          />
+          <Input
+            id="checkout-celular"
+            label="Celular"
+            icon={Smartphone}
+            type="tel"
+            inputMode="tel"
+            name="celular"
+            autoComplete="tel-national"
+            onChange={(event) => {
+              event.currentTarget.value = mascararTelefone(
+                event.currentTarget.value,
+              );
+            }}
+            placeholder="(11) 91234-5678"
+            required
+          />
+
+          {erro && <FormAlert>{erro}</FormAlert>}
+
+          <BotaoPagamento type="submit" enviando={enviando} className="mt-2" />
+          <AvisoPagamento />
+        </form>
+
+        <p className="text-text3 text-center text-sm">
+          Já tem conta?{" "}
+          <AuthDialogLazy
+            redirecionarPara={null}
+            trigger={
+              <button
+                type="button"
+                className="font-ui text-marca cursor-pointer font-bold underline-offset-4 hover:underline"
+              >
+                Entrar
+              </button>
+            }
+          />
         </p>
-        <AuthDialog
-          redirecionarPara={null}
-          trigger={
-            <Button className="w-full py-3.5" onClick={handleEntrar}>
-              Entrar para comprar
-              <ArrowRight
-                className="size-4 transition-transform group-hover:translate-x-1"
-                aria-hidden="true"
-              />
-            </Button>
-          }
-        />
       </div>
     );
   }
@@ -181,37 +308,8 @@ export default function FinalizarCompra() {
 
       {erro && <FormAlert>{erro}</FormAlert>}
 
-      <Button
-        onClick={handlePagar}
-        isLoading={enviando}
-        className="w-full py-3.5"
-      >
-        {enviando ? "Gerando pagamento…" : "Ir para o pagamento"}
-        {!enviando && (
-          <ArrowRight
-            className="size-4 transition-transform group-hover:translate-x-1"
-            aria-hidden="true"
-          />
-        )}
-      </Button>
-
-      <p className="text-text3 text-center text-xs">
-        Você será levado ao ambiente seguro da InfinitePay para pagar com Pix ou
-        cartão.
-      </p>
-
-      <p className="text-text3 text-center text-xs leading-relaxed">
-        Ao continuar, você concorda com os{" "}
-        <Link
-          href={`${LEGAL_ROTA}#termos`}
-          target="_blank"
-          className="text-text2 hover:text-marca underline underline-offset-4"
-        >
-          Termos de Uso
-        </Link>
-        : licença de uso pessoal e intransferível, ferramentas de IA não
-        incluídas e até 7 dias para desistir com reembolso integral.
-      </p>
+      <BotaoPagamento onClick={() => handlePagar()} enviando={enviando} />
+      <AvisoPagamento />
     </div>
   );
 }

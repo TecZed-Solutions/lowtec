@@ -1,9 +1,16 @@
 import axios from "axios";
+import { telefoneInternacional } from "../../utils/telefone.js";
 
 interface Item {
   description: string;
   quantity: number;
   price: number; // em centavos
+}
+
+export interface ClienteInfinitePay {
+  nome: string;
+  email: string;
+  phone: string | null;
 }
 
 interface VerificacaoInfinitePay {
@@ -13,7 +20,22 @@ interface VerificacaoInfinitePay {
   captureMethod: string;
 }
 
-export async function createInfinitePayLink(items: Item[], order_nsu: string) {
+export async function createInfinitePayLink(
+  items: Item[],
+  order_nsu: string,
+  cliente: ClienteInfinitePay,
+  parametrosRetorno: Record<string, string>,
+) {
+  // O customer só pré-preenche o checkout. O telefone vai no formato
+  // internacional (+5511999887766) e fica de fora se não for um celular válido.
+  const telefone = telefoneInternacional(cliente.phone);
+
+  const redirectUrl = new URL(process.env.INFINITEPAY_REDIRECT_URL ?? "");
+
+  for (const [nome, valor] of Object.entries(parametrosRetorno)) {
+    redirectUrl.searchParams.set(nome, valor);
+  }
+
   try {
     const response = await axios.post(
       `${process.env.INFINITEPAY_API_URL}/links`,
@@ -21,8 +43,13 @@ export async function createInfinitePayLink(items: Item[], order_nsu: string) {
         handle: process.env.INFINITEPAY_HANDLE,
         items,
         order_nsu,
-        redirect_url: process.env.INFINITEPAY_REDIRECT_URL,
+        redirect_url: redirectUrl.toString(),
         webhook_url: process.env.INFINITEPAY_WEBHOOK_URL,
+        customer: {
+          name: cliente.nome,
+          email: cliente.email,
+          ...(telefone && { phone_number: `+${telefone}` }),
+        },
       },
     );
 
