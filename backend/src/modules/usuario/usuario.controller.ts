@@ -136,7 +136,7 @@ export class UsuarioController {
       );
       const usuario = await usuarioService.createLocal({
         nome,
-        email,
+        email: emailLowerCase,
         password: passwordHash,
         emailVerified: false,
         emailVerificationToken,

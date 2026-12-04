@@ -78,7 +78,6 @@ export class PagamentoService {
       if (!response.ok) {
         return {
           message: data?.message || "Erro ao consultar o pedido.",
-          httpStatus: response.status,
         };
       }
 
@@ -108,7 +107,6 @@ export class PagamentoService {
       if (!response.ok) {
         return {
           message: data?.message || "Erro ao baixar o produto.",
-          httpStatus: response.status,
         };
       }
 

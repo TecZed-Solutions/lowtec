@@ -238,7 +238,9 @@ export class PagamentoController {
         !isValidUUID(id) ||
         typeof chave !== "string"
       ) {
-        return null;
+        return res.status(404).json({
+          message: "Pedido não encontrado ou link expirado.",
+        });
       }
       const pagamento = await pagamentoService.findById(id);
 

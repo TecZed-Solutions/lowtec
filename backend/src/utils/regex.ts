@@ -1,5 +1,8 @@
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const uuidRegex =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
 const twoFactorRegex = /^\d{6}$/;
@@ -14,6 +17,10 @@ export function isValidPassword(password: string): boolean {
 
 export function isValidTwoFactor(twoFactor: string): boolean {
   return twoFactorRegex.test(twoFactor);
+}
+
+export function isValidUUID(uuid: string): boolean {
+  return uuidRegex.test(uuid);
 }
 
 export function slugify(text: string): string {
