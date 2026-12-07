@@ -50,6 +50,12 @@ export async function createInfinitePayLink(
           email: cliente.email,
           ...(telefone && { phone_number: `+${telefone}` }),
         },
+        options: {
+          require_delivery_address: false,
+        },
+      },
+      {
+        headers: { "X-Api-Key": process.env.INFINITEPAY_API_KEY },
       },
     );
 

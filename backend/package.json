@@ -26,7 +26,7 @@
     "build": "tsc -p tsconfig.json",
     "start": "node dist/src/server.js",
     "start:worker": "node dist/worker/index.js",
-    "test": "tsx watch src/server.ts",
+    "dev": "tsx watch src/server.ts",
     "worker": "tsx watch worker/index.ts",
     "postinstall": "npx prisma generate"
   },
