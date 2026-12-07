@@ -69,13 +69,21 @@ export class UsuarioService {
 
   // Conta criada pelo checkout sem login: local, sem senha e com e-mail não
   // verificado. Não gera sessão nem token de confirmação.
-  async createCheckout(data: CriarUsuarioCheckoutDTO): Promise<Usuario> {
+  async createCheckout(
+    data: CriarUsuarioCheckoutDTO,
+    token: {
+      value: string;
+      expiresAt: Date;
+    },
+  ): Promise<Usuario> {
     return prisma.usuario.create({
       data: {
         ...data,
         password: null,
         provider: Provider.LOCAL,
         emailVerified: false,
+        emailVerificationToken: token.value,
+        emailVerificationExpiresAt: token.expiresAt,
       },
     });
   }

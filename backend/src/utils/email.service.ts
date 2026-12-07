@@ -1,6 +1,8 @@
 import { resend } from "../config/resend.js";
 import {
+  CompraEmail,
   templateCodigoSenha,
+  templateCompraConfirmada,
   templateConfirmacaoEmail,
 } from "./emailTemplates.js";
 
@@ -16,6 +18,35 @@ class ResendEmailService {
       html,
       text,
     });
+  }
+
+  // Com token, o botão leva à ativação da conta; sem token, à Área do Usuário.
+  // A chave de idempotência evita um segundo envio quando o job é repetido.
+  async enviarCompraConfirmada(
+    email: string,
+    compra: CompraEmail,
+    tokenAtivacao: string | null,
+    idempotencyKey: string,
+  ) {
+    const url = tokenAtivacao
+      ? `${process.env.FRONTEND_URL}/ativar-conta?token=${tokenAtivacao}`
+      : `${process.env.FRONTEND_URL}/perfil`;
+    const { assunto, html, text } = templateCompraConfirmada(
+      compra,
+      url,
+      tokenAtivacao !== null,
+    );
+
+    return resend.emails.send(
+      {
+        from: process.env.RESEND_FROM_EMAIL!,
+        to: email,
+        subject: assunto,
+        html,
+        text,
+      },
+      { idempotencyKey },
+    );
   }
 
   async enviarTokenPassword(email: string, resetToken: number) {

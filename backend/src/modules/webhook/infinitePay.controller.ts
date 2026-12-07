@@ -2,8 +2,9 @@ import { Request, Response } from "express";
 import { StatusPagamento } from "@prisma/client";
 import { pagamentoService } from "../pagamento/pagamento.service.js";
 import { mapInfinitePayMethod } from "../../utils/functions.js";
-import { notificarCompraMeta } from "../../integration/meta/index.js";
 import { checkInfinitePayPayment } from "../../integration/infinitePay/index.js";
+import { emailQueue } from "../../queues/email.queue.js";
+import { metaQueue } from "../../queues/meta.queue.js";
 
 export class InfinitePayController {
   async processPayment(req: Request, res: Response) {
@@ -103,7 +104,19 @@ export class InfinitePayController {
         });
       }
 
-      void notificarCompraMeta(pagamentoAtualizado);
+      // jobId fixo por pagamento: o BullMQ ignora um segundo job com o mesmo id.
+      await Promise.all([
+        emailQueue.add(
+          "compra-confirmada",
+          { pagamentoId: pagamentoAtualizado.id },
+          { jobId: `compra-confirmada-${pagamentoAtualizado.id}` },
+        ),
+        metaQueue.add(
+          "purchase",
+          { pagamentoId: pagamentoAtualizado.id },
+          { jobId: `purchase-${pagamentoAtualizado.id}` },
+        ),
+      ]);
 
       return res.status(200).json({
         message: "Pagamento processado com sucesso.",

@@ -4,7 +4,7 @@
     "module": "NodeNext", // como colocamos module no package.json (import ALGUMA COISA from "ALGUMABIBLIOTECA), ajuda o ts a compreender a importação.
     "moduleResolution": "NodeNext",
 
-    "rootDir": "./src",
+    "rootDir": ".", // src e worker: a saída fica em dist/src e dist/worker
     "outDir": "./dist",
 
     "types": ["node"], //libera algumas palavras reservadas da linguagem como : process, Buffer, setImmediate, NodeJS
@@ -19,6 +19,6 @@
 
     "noEmitOnError": true // não gera os arquivos js se tiver erro.
   },
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "worker/**/*.ts"],
   "exclude": ["node_modules", "dist", "build"]
 }

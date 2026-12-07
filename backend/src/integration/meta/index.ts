@@ -132,8 +132,9 @@ function dadosUsuario(usuario: UsuarioMeta, rastreio: RastreioPagamento) {
   };
 }
 
-// Nunca lança erro: quem chama usa `void` e a resposta da rota não pode depender da Meta.
-export async function enviarEventoMeta(evento: EventoMeta) {
+// Lança erro quando a Meta recusa o evento ou não responde, para o worker
+// tentar de novo. A mensagem leva só a resposta da Meta, sem o token.
+export async function postarEventoMeta(evento: EventoMeta) {
   const descricao = `${evento.nome} ${evento.id}`;
   const pixelId = process.env.META_PIXEL_ID;
   const token = process.env.META_CAPI_TOKEN;
@@ -145,79 +146,87 @@ export async function enviarEventoMeta(evento: EventoMeta) {
     return;
   }
 
-  try {
-    const response = await axios.post(
-      `https://graph.facebook.com/${VERSAO_API}/${pixelId}/events`,
-      {
-        data: [
-          {
-            event_name: evento.nome,
-            event_time: Math.floor(
-              (evento.momento ?? new Date()).getTime() / 1000,
-            ),
-            event_id: evento.id,
-            action_source: "website",
-            event_source_url: urlFrontend(evento.pagina),
-            user_data: dadosUsuario(evento.usuario, evento.rastreio),
-            ...(evento.dados && { custom_data: evento.dados }),
-          },
-        ],
-        access_token: token,
-        ...(process.env.META_TEST_EVENT_CODE && {
-          test_event_code: process.env.META_TEST_EVENT_CODE,
-        }),
-      },
-      { timeout: 10_000 },
-    );
+  const response = await axios.post(
+    `https://graph.facebook.com/${VERSAO_API}/${pixelId}/events`,
+    {
+      data: [
+        {
+          event_name: evento.nome,
+          event_time: Math.floor(
+            (evento.momento ?? new Date()).getTime() / 1000,
+          ),
+          event_id: evento.id,
+          action_source: "website",
+          event_source_url: urlFrontend(evento.pagina),
+          user_data: dadosUsuario(evento.usuario, evento.rastreio),
+          ...(evento.dados && { custom_data: evento.dados }),
+        },
+      ],
+      access_token: token,
+      ...(process.env.META_TEST_EVENT_CODE && {
+        test_event_code: process.env.META_TEST_EVENT_CODE,
+      }),
+    },
+    { timeout: 10_000, validateStatus: () => true },
+  );
 
-    console.log(
-      `Evento ${descricao} enviado à Meta:`,
-      response.data?.events_received,
-      "evento(s) recebido(s).",
+  if (response.status < 200 || response.status >= 300) {
+    throw new Error(
+      `A Meta recusou o evento ${descricao} (HTTP ${response.status}): ${JSON.stringify(response.data)}`,
     );
+  }
+
+  console.log(
+    `Evento ${descricao} enviado à Meta:`,
+    response.data?.events_received,
+    "evento(s) recebido(s).",
+  );
+}
+
+// Nunca lança erro: quem chama usa `void` e a resposta da rota não pode depender da Meta.
+export async function enviarEventoMeta(evento: EventoMeta) {
+  try {
+    await postarEventoMeta(evento);
   } catch (error) {
-    // Loga só a resposta da Meta: o erro do axios carrega o corpo com o token.
+    // Loga só a mensagem: o erro do axios carrega o corpo com o token.
     console.error(
-      `Erro ao enviar o evento ${descricao} para a Conversions API da Meta:`,
-      axios.isAxiosError(error)
-        ? (error.response?.data ?? error.message)
-        : error,
+      `Erro ao enviar o evento ${evento.nome} ${evento.id} para a Conversions API da Meta:`,
+      error instanceof Error ? error.message : error,
     );
   }
 }
 
-export async function notificarCompraMeta(pagamento: Pagamento) {
-  try {
-    if (!pagamento.gatewayId) return;
+// null quando o pagamento não tem pedido no gateway ou o usuário não existe.
+export async function montarCompraMeta(
+  pagamento: Pagamento,
+): Promise<EventoMeta | null> {
+  if (!pagamento.gatewayId) return null;
 
-    const [usuario, compras] = await Promise.all([
-      usuarioService.findById(pagamento.usuarioId),
-      compraService.getComprasByPagamentoId(pagamento.id),
-    ]);
+  const [usuario, compras] = await Promise.all([
+    usuarioService.findById(pagamento.usuarioId),
+    compraService.getComprasByPagamentoId(pagamento.id),
+  ]);
 
-    if (!usuario) return;
+  if (!usuario) return null;
 
-    const produtoIds = compras.map((compra) => compra.produtoId);
+  const produtoIds = compras.map((compra) => compra.produtoId);
 
-    await enviarEventoMeta({
-      nome: "Purchase",
-      id: pagamento.gatewayId,
-      momento: pagamento.paidAt ?? undefined,
-      pagina: "/checkout/sucesso",
-      usuario,
-      rastreio: lerRastreio(pagamento.metadata),
-      dados: {
-        currency: "BRL",
-        value: pagamento.value.minus(pagamento.discount).toNumber(),
-        content_ids: produtoIds,
-        content_type: "product",
-        num_items: produtoIds.length,
-        order_id: pagamento.gatewayId,
-      },
-    });
-  } catch (error) {
-    console.error("Erro ao preparar a compra para a Meta:", error);
-  }
+  return {
+    nome: "Purchase",
+    id: pagamento.gatewayId,
+    momento: pagamento.paidAt ?? undefined,
+    pagina: "/checkout/sucesso",
+    usuario,
+    rastreio: lerRastreio(pagamento.metadata),
+    dados: {
+      currency: "BRL",
+      value: pagamento.value.minus(pagamento.discount).toNumber(),
+      content_ids: produtoIds,
+      content_type: "product",
+      num_items: produtoIds.length,
+      order_id: pagamento.gatewayId,
+    },
+  };
 }
 
 export function notificarCadastroMeta(

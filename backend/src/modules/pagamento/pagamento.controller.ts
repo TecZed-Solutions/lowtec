@@ -16,6 +16,7 @@ import {
   gerarChaveDownload,
 } from "../../utils/chaveDownload.js";
 import { produtoService } from "../produto/produto.service.js";
+import crypto from "node:crypto";
 
 function validarPedido(produtoId: unknown, gateway: unknown): string | null {
   if (!Array.isArray(produtoId) || produtoId.length === 0) {
@@ -200,15 +201,19 @@ export class PagamentoController {
 
       // Uma conta existente nunca é alterada aqui: a requisição não é
       // autenticada, então qualquer pessoa pode informar qualquer e-mail.
-      const usuarioExistente = await usuarioService.findByEmail(emailCliente);
-
       const usuario =
-        usuarioExistente ??
-        (await usuarioService.createCheckout({
-          nome: nomeCliente,
-          email: emailCliente,
-          phone: telefoneCliente,
-        }));
+        (await usuarioService.findByEmail(emailCliente)) ??
+        (await usuarioService.createCheckout(
+          {
+            nome: nomeCliente,
+            email: emailCliente,
+            phone: telefoneCliente,
+          },
+          {
+            value: crypto.randomBytes(32).toString("hex"),
+            expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24),
+          },
+        ));
 
       // O checkout da InfinitePay é pré-preenchido com o que foi digitado, e
       // não com os dados da conta, para não expor o nome e o celular do dono

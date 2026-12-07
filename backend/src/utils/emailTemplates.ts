@@ -1,3 +1,5 @@
+import type { Prisma } from "@prisma/client";
+
 const CORES = {
   fundo: "#050505",
   cartao: "#121212",
@@ -28,6 +30,13 @@ interface LayoutProps {
   destaque: string;
   conteudo: string;
   aviso: string;
+}
+
+export interface CompraEmail {
+  nome: string;
+  pedido: string;
+  itens: { nome: string; valor: Prisma.Decimal }[];
+  total: Prisma.Decimal;
 }
 
 function layout({
@@ -143,6 +152,108 @@ export function templateConfirmacaoEmail(url: string): EmailRenderizado {
   ].join("\n");
 
   return { html, text };
+}
+
+
+
+// Nome do cliente e dos produtos vêm do banco (o nome é digitado no checkout).
+function escaparHtml(texto: string) {
+  return texto
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatarReais(valor: Prisma.Decimal) {
+  return Number(valor.toFixed(2)).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
+}
+
+export function templateCompraConfirmada(
+  compra: CompraEmail,
+  url: string,
+  ativacao: boolean,
+): EmailRenderizado & { assunto: string } {
+  const assunto = ativacao
+    ? "Pagamento confirmado: ative sua conta"
+    : "Pagamento confirmado";
+  const aviso = "Você recebeu este e-mail porque fez uma compra na LowTec.";
+  const primeiroNome = compra.nome.trim().split(/\s+/)[0] ?? "";
+
+  const chamada = ativacao
+    ? "Para acessar o e-book quando quiser, crie uma senha e ative sua conta."
+    : "Seu e-book já está disponível na Área do Usuário.";
+  const botao = ativacao ? "Ativar minha conta" : "Acessar meu e-book";
+
+  const itens = compra.itens
+    .map(
+      (item) => `
+        <tr>
+          <td style="padding:12px 0;border-bottom:1px dashed ${CORES.divisor};font-family:${FONTE};font-size:15px;line-height:1.5;color:${CORES.texto1};">${escaparHtml(item.nome)}</td>
+          <td align="right" style="padding:12px 0 12px 16px;border-bottom:1px dashed ${CORES.divisor};font-family:${FONTE};font-size:15px;line-height:1.5;color:${CORES.texto2};white-space:nowrap;">${formatarReais(item.valor)}</td>
+        </tr>`,
+    )
+    .join("");
+
+  const html = layout({
+    assunto,
+    preheader: `Recebemos o pagamento do pedido #${compra.pedido}.`,
+    titulo: "Pagamento",
+    destaque: "confirmado.",
+    aviso,
+    conteudo: `
+      <p style="${ESTILO_PARAGRAFO}">Olá, ${escaparHtml(primeiroNome)}! Recebemos o pagamento do pedido <strong style="color:${CORES.texto1};">#${compra.pedido}</strong>.</p>
+
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;">
+        ${itens}
+        <tr>
+          <td style="padding:14px 0 0;font-family:${FONTE};font-size:15px;line-height:1.5;font-weight:800;color:${CORES.texto1};">Total</td>
+          <td align="right" style="padding:14px 0 0 16px;font-family:${FONTE};font-size:15px;line-height:1.5;font-weight:800;color:${CORES.marca};white-space:nowrap;">${formatarReais(compra.total)}</td>
+        </tr>
+      </table>
+
+      <p style="${ESTILO_PARAGRAFO}">${chamada}</p>
+
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0;">
+        <tr>
+          <td bgcolor="${CORES.marca}" style="background-color:${CORES.marca};box-shadow:0 10px 40px -10px rgba(73,229,16,0.6);">
+            <a href="${url}" target="_blank" style="display:inline-block;padding:16px 32px;font-family:${FONTE};font-size:16px;font-weight:800;color:${CORES.fundo};text-decoration:none;">${botao} &rarr;</a>
+          </td>
+        </tr>
+      </table>
+
+      ${ativacao ? `<p style="${ESTILO_NOTA}">O link vale por 24 horas.</p>` : ""}
+
+      <div style="border-top:1px dashed ${CORES.divisor};margin:28px 0 20px;line-height:0;font-size:0;">&nbsp;</div>
+
+      <p style="margin:0 0 8px;font-family:${FONTE};font-size:13px;line-height:1.6;color:${CORES.texto3};">Se o botão não funcionar, copie e cole este link no navegador:</p>
+      <p style="margin:0;font-family:${FONTE};font-size:13px;line-height:1.6;word-break:break-all;"><a href="${url}" target="_blank" style="color:${CORES.marca};">${url}</a></p>
+    `,
+  });
+
+  const text = [
+    "Pagamento confirmado",
+    "",
+    `Olá, ${primeiroNome}! Recebemos o pagamento do pedido #${compra.pedido}.`,
+    "",
+    ...compra.itens.map(
+      (item) => `${item.nome}: ${formatarReais(item.valor)}`,
+    ),
+    `Total: ${formatarReais(compra.total)}`,
+    "",
+    chamada,
+    "",
+    url,
+    ...(ativacao ? ["", "O link vale por 24 horas."] : []),
+    "",
+    aviso,
+  ].join("\n");
+
+  return { assunto, html, text };
 }
 
 export function templateCodigoSenha(codigo: string): EmailRenderizado {
