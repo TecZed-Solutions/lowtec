@@ -1,6 +1,6 @@
 import NextAuth from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 
 function tokenUsuario(response: Response) {
   for (const cookie of response.headers.getSetCookie()) {
@@ -36,10 +36,7 @@ const handler = NextAuth({
       }
 
       try {
-        const [cookieStore, headerStore] = await Promise.all([
-          cookies(),
-          headers(),
-        ]);
+        const cookieStore = await cookies();
 
         const response = await fetch(
           `${process.env.NEXT_PUBLIC_API_URL}/usuario/login-google`,
@@ -50,12 +47,6 @@ const handler = NextAuth({
             },
             body: JSON.stringify({
               credential: account.id_token,
-              rastreio: {
-                fbp: cookieStore.get("_fbp")?.value,
-                fbc: cookieStore.get("_fbc")?.value,
-                ip: headerStore.get("x-forwarded-for")?.split(",")[0]?.trim(),
-                userAgent: headerStore.get("user-agent") ?? undefined,
-              },
             }),
           },
         );

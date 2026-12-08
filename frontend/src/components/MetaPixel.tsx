@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
-import { rastrearPagina, salvarOrigem } from "@/lib/meta-pixel";
+import { rastrear, salvarOrigem } from "@/lib/meta-pixel";
 
 export default function MetaPixel() {
   const caminho = usePathname();
@@ -13,7 +13,7 @@ export default function MetaPixel() {
   }, []);
 
   useEffect(() => {
-    rastrearPagina(caminho);
+    if (caminho === "/") rastrear("PageView", {}, { unico: true });
   }, [caminho]);
 
   return null;

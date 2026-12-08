@@ -10,7 +10,7 @@ const VERSAO_API = "v26.0";
 const FORMATO_COOKIE_META = /^fb\.[0-2]\.\d{10,13}\.[\w.-]+$/;
 const CHAVES_UTM = ["source", "medium", "campaign", "content", "term"] as const;
 
-export type EventoServidor = "Purchase" | "CompleteRegistration";
+export type EventoServidor = "Purchase";
 
 interface UsuarioMeta {
   id: string;
@@ -54,8 +54,8 @@ function sha256(valor: string) {
   return createHash("sha256").update(valor).digest("hex");
 }
 
-// IP e navegador precisam ser os do usuário: por isso vêm de uma requisição do
-// navegador (criação do pagamento, cadastro), e não do webhook da InfinitePay.
+// IP e navegador precisam ser os do usuário: por isso vêm da criação do
+// pagamento, feita pelo navegador, e não do webhook da InfinitePay.
 export function montarRastreio(
   entrada: unknown,
   ip: unknown,
@@ -183,19 +183,6 @@ export async function postarEventoMeta(evento: EventoMeta) {
   );
 }
 
-// Nunca lança erro: quem chama usa `void` e a resposta da rota não pode depender da Meta.
-export async function enviarEventoMeta(evento: EventoMeta) {
-  try {
-    await postarEventoMeta(evento);
-  } catch (error) {
-    // Loga só a mensagem: o erro do axios carrega o corpo com o token.
-    console.error(
-      `Erro ao enviar o evento ${evento.nome} ${evento.id} para a Conversions API da Meta:`,
-      error instanceof Error ? error.message : error,
-    );
-  }
-}
-
 // null quando o pagamento não tem pedido no gateway ou o usuário não existe.
 export async function montarCompraMeta(
   pagamento: Pagamento,
@@ -227,16 +214,4 @@ export async function montarCompraMeta(
       order_id: pagamento.gatewayId,
     },
   };
-}
-
-export function notificarCadastroMeta(
-  usuario: UsuarioMeta,
-  rastreio: RastreioPagamento,
-) {
-  return enviarEventoMeta({
-    nome: "CompleteRegistration",
-    id: `cadastro-${usuario.id}`,
-    usuario,
-    rastreio,
-  });
 }

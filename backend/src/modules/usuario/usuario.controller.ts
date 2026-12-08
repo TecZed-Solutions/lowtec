@@ -15,10 +15,6 @@ import {
   clearSessionCookie,
   sessionUserCookieOptions,
 } from "../../utils/cookie.js";
-import {
-  montarRastreio,
-  notificarCadastroMeta,
-} from "../../integration/meta/index.js";
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
@@ -102,7 +98,7 @@ export class UsuarioController {
 
   async registroLocal(req: Request, res: Response) {
     try {
-      const { nome, email, password, confirmPassword, rastreio } = req.body;
+      const { nome, email, password, confirmPassword } = req.body;
       if (!email || !password || !nome) {
         return res
           .status(400)
@@ -197,11 +193,6 @@ export class UsuarioController {
       const { error } = await resendEmailService.enviarConfirmacaoEmail(
         usuario.email,
         emailVerificationToken,
-      );
-
-      void notificarCadastroMeta(
-        usuario,
-        montarRastreio(rastreio, req.ip, req.get("user-agent")),
       );
 
       // A conta já existe: entrar com e-mail e senha (ou cadastrar de novo)
@@ -540,7 +531,7 @@ export class UsuarioController {
 
   async loginGoogle(req: Request, res: Response) {
     try {
-      const { credential, rastreio } = req.body;
+      const { credential } = req.body;
 
       if (!credential) {
         return res.status(400).json({
@@ -605,13 +596,6 @@ export class UsuarioController {
         );
 
         res.cookie("JWT_USUARIO", accessToken, sessionUserCookieOptions);
-
-        // Esta rota é chamada pelo servidor do Next (next-auth): o IP e o
-        // navegador do usuário chegam no corpo, não na requisição.
-        void notificarCadastroMeta(
-          novoUsuario,
-          montarRastreio(rastreio, rastreio?.ip, rastreio?.userAgent),
-        );
 
         return res.status(201).json({
           message: "Conta criada e login realizado com sucesso.",

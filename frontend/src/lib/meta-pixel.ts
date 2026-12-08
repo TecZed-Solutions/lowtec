@@ -12,6 +12,7 @@ import type { RastreioPagamento } from "@/types/pagamento";
 
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 const CHAVE_ORIGEM = "lowtec:origem";
+const CHAVE_EVENTOS_UNICOS = "lowtec:pixel:eventos";
 const VALIDADE_ORIGEM_MS = 90 * 24 * 60 * 60 * 1000;
 const CHAVES_UTM = ["source", "medium", "campaign", "content", "term"] as const;
 
@@ -24,7 +25,7 @@ export const PARAMETROS_META = {
   num_items: 1,
 } satisfies ParametrosEvento;
 
-let ultimaPagina: string | null = null;
+const unicosNaSessao = new Set<string>();
 
 function carregarPixel(pixelId: string) {
   const fbq: Fbq = Object.assign(
@@ -60,24 +61,70 @@ function pixel() {
   return window.fbq ?? carregarPixel(PIXEL_ID);
 }
 
+function novoEventId() {
+  return typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
+function lerEventosUnicos(): Record<string, string> {
+  try {
+    const eventos = JSON.parse(
+      localStorage.getItem(CHAVE_EVENTOS_UNICOS) ?? "{}",
+    );
+    return eventos && typeof eventos === "object" ? eventos : {};
+  } catch {
+    return {};
+  }
+}
+
+function reservarEventoUnico(evento: string, eventId: string) {
+  if (unicosNaSessao.has(evento)) return false;
+
+  const enviados = lerEventosUnicos();
+  if (enviados[evento]) return false;
+
+  unicosNaSessao.add(evento);
+  try {
+    localStorage.setItem(
+      CHAVE_EVENTOS_UNICOS,
+      JSON.stringify({ ...enviados, [evento]: eventId }),
+    );
+  } catch {}
+
+  return true;
+}
+
+function enviar(
+  metodo: "track" | "trackCustom",
+  evento: EventoPixel | EventoPersonalizado,
+  parametros: ParametrosEvento,
+  unico: boolean,
+) {
+  const fbq = pixel();
+  if (!fbq) return null;
+
+  const eventId = novoEventId();
+  if (unico && !reservarEventoUnico(evento, eventId)) return null;
+
+  fbq(metodo, evento, parametros, { eventID: eventId });
+  return eventId;
+}
+
 export function rastrear(
   evento: EventoPixel,
   parametros: ParametrosEvento = {},
+  { unico = false }: { unico?: boolean } = {},
 ) {
-  pixel()?.("track", evento, parametros);
+  return enviar("track", evento, parametros, unico);
 }
 
 export function rastrearPersonalizado(
   evento: EventoPersonalizado,
   parametros: ParametrosEvento = {},
+  { unico = false }: { unico?: boolean } = {},
 ) {
-  pixel()?.("trackCustom", evento, parametros);
-}
-
-export function rastrearPagina(caminho: string) {
-  if (caminho === ultimaPagina) return;
-  ultimaPagina = caminho;
-  rastrear("PageView");
+  return enviar("trackCustom", evento, parametros, unico);
 }
 
 export function salvarOrigem() {

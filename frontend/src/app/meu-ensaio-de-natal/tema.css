@@ -1,0 +1,27 @@
+:root:has(.tema-natal) {
+  --marca: #ff3b47;
+  --marca1: #8c1219;
+
+  --fundo: #06100b;
+  --fundo2: #0a1710;
+
+  --text1: #fbf7ef;
+  --text2: #c9c3b5;
+  --text3: #9c9687;
+
+  --cartao: #10211a;
+}
+
+@keyframes neve {
+  from {
+    transform: translate3d(0, -1rem, 0);
+  }
+
+  50% {
+    transform: translate3d(1.25rem, 50%, 0);
+  }
+
+  to {
+    transform: translate3d(0, 100%, 0);
+  }
+}

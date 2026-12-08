@@ -8,11 +8,7 @@ export interface Fbq {
   disablePushState?: boolean;
 }
 
-export type EventoPixel =
-  | "PageView"
-  | "ViewContent"
-  | "InitiateCheckout"
-  | "AddPaymentInfo";
+export type EventoPixel = "PageView" | "InitiateCheckout" | "AddPaymentInfo";
 
 export type EventoPersonalizado = "InitiateRegistration";
 

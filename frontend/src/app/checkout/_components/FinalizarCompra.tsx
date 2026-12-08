@@ -98,13 +98,10 @@ export default function FinalizarCompra() {
   const [jaComprou, setJaComprou] = useState<boolean | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const checkoutRastreado = useRef(false);
   const cadastroRastreado = useRef(false);
 
   useEffect(() => {
-    if (checkoutRastreado.current) return;
-    checkoutRastreado.current = true;
-    rastrear("InitiateCheckout", PARAMETROS_META);
+    rastrear("InitiateCheckout", PARAMETROS_META, { unico: true });
   }, []);
 
   useEffect(() => {
@@ -137,7 +134,9 @@ export default function FinalizarCompra() {
   const handleInicioDados = () => {
     if (cadastroRastreado.current) return;
     cadastroRastreado.current = true;
-    rastrearPersonalizado("InitiateRegistration", PARAMETROS_META);
+    rastrearPersonalizado("InitiateRegistration", PARAMETROS_META, {
+      unico: true,
+    });
   };
 
   const handlePagar = async (comprador?: DadosComprador) => {
@@ -194,7 +193,7 @@ export default function FinalizarCompra() {
       <div className="grid gap-6">
         <form
           onSubmit={handleContinuar}
-          onFocus={handleInicioDados}
+          onInput={handleInicioDados}
           className="grid gap-4"
         >
           <Input

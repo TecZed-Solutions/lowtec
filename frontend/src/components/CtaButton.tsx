@@ -11,7 +11,7 @@ export default function CtaButton({
   return (
     <Link
       className={cn(
-        "group bg-marca font-ui text-fundo hover:bg-marca/85 focus-visible:outline-marca inline-flex -skew-x-12 items-center px-8 py-4 text-base font-extrabold shadow-[0_10px_40px_-10px_rgba(73,229,16,0.6)] transition-colors",
+        "group bg-marca font-ui text-fundo hover:bg-marca/85 focus-visible:outline-marca inline-flex -skew-x-12 items-center px-8 py-4 text-base font-extrabold shadow-[0_10px_40px_-10px_color-mix(in_oklab,var(--marca)_60%,transparent)] transition-colors",
         className,
       )}
       {...props}

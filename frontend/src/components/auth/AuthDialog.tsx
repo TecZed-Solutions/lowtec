@@ -28,12 +28,11 @@ import {
 import { LEGAL_ROTA } from "@/config/legal";
 import { UsuarioContext } from "@/contexts/UsuarioContext";
 import { useAuth } from "@/hooks/useAuth";
-import { dadosRastreio } from "@/lib/meta-pixel";
 import { MENSAGEM_SENHA, senhaValida } from "@/lib/utils";
 import { usuarioService } from "@/services/usuario.service";
 import logoSubmark from "@public/logo_submark.svg";
 
-type AuthMode = "login" | "registro" | "verificar";
+type AuthMode = "login" | "registro" | "ativar" | "verificar";
 
 const COPY = {
   login: {
@@ -48,6 +47,14 @@ const COPY = {
     description: "Cadastre-se para comprar e acessar o e-book.",
     submit: "Criar conta",
     switchText: "Já tem uma conta?",
+    switchAction: "Entrar",
+  },
+  ativar: {
+    title: "Ative sua conta",
+    description:
+      "Comprou sem criar conta? Informe o e-mail da compra e enviaremos um link para você criar sua senha.",
+    submit: "Enviar link de ativação",
+    switchText: "Já ativou sua conta?",
     switchAction: "Entrar",
   },
 } as const;
@@ -151,8 +158,29 @@ export default function AuthDialog({
       email,
       senha,
       confirmarSenha,
-      dadosRastreio(),
     );
+
+    setEnviando(false);
+
+    if (typeof resultado !== "string") {
+      setErro(resultado.message);
+      return;
+    }
+
+    setEmailCadastrado(email);
+    setProximoPasso(resultado);
+    trocarModo("verificar");
+  };
+
+  const handleAtivacao = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const email = String(new FormData(event.currentTarget).get("email")).trim();
+
+    setErro(null);
+    setEnviando(true);
+
+    const resultado = await usuarioService.reenviarAtivacao(email);
 
     setEnviando(false);
 
@@ -220,7 +248,7 @@ export default function AuthDialog({
               <span aria-hidden="true" className="h-px flex-1 bg-white/10" />
             </div>
 
-            {mode === "login" ? (
+            {mode === "login" && (
               <form onSubmit={handleLogin} className="grid gap-4">
                 <Input
                   id="login-email"
@@ -261,7 +289,9 @@ export default function AuthDialog({
                   />
                 </Button>
               </form>
-            ) : (
+            )}
+
+            {mode === "registro" && (
               <form onSubmit={handleRegistro} className="grid gap-4">
                 <Input
                   id="registro-nome"
@@ -321,6 +351,33 @@ export default function AuthDialog({
               </form>
             )}
 
+            {mode === "ativar" && (
+              <form onSubmit={handleAtivacao} className="grid gap-4">
+                <Input
+                  id="ativar-email"
+                  label="E-mail da compra"
+                  icon={Mail}
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  placeholder="voce@email.com"
+                  required
+                />
+                {erro && <FormAlert>{erro}</FormAlert>}
+                <Button
+                  type="submit"
+                  isLoading={enviando}
+                  className="mt-2 w-full py-3.5"
+                >
+                  {COPY.ativar.submit}
+                  <ArrowRight
+                    className="size-4 transition-transform group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </Button>
+              </form>
+            )}
+
             <p className="text-text3 text-center text-sm">
               {COPY[mode].switchText}{" "}
               <button
@@ -333,6 +390,19 @@ export default function AuthDialog({
                 {COPY[mode].switchAction}
               </button>
             </p>
+
+            {mode === "login" && (
+              <p className="text-text3 -mt-3 text-center text-sm">
+                Comprou sem criar conta?{" "}
+                <button
+                  type="button"
+                  onClick={() => trocarModo("ativar")}
+                  className="font-ui text-marca cursor-pointer font-bold underline-offset-4 hover:underline"
+                >
+                  Ativar minha conta
+                </button>
+              </p>
+            )}
 
             <p className="text-text3 text-center text-xs leading-relaxed">
               Ao continuar, você concorda com os{" "}
