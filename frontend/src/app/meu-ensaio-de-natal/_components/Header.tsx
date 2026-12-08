@@ -21,14 +21,7 @@ export default function Header() {
         aria-label="Meu Ensaio de Natal, página inicial"
         className="w-fit"
       >
-        <Image
-          src={logoNatal}
-          alt=""
-          width={80}
-          height={80}
-          priority
-          className="size-20"
-        />
+        <Image src={logoNatal} alt="" width={80} height={80} priority />
       </Link>
 
       {usuario ? (
