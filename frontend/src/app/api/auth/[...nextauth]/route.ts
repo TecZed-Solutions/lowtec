@@ -64,6 +64,10 @@ const handler = NextAuth({
           return "/entrar/google?erro=conta-local";
         }
 
+        if (response.status === 403) {
+          return "/entrar/google?erro=email-nao-verificado";
+        }
+
         const token = response.ok ? tokenUsuario(response) : null;
 
         if (!token) {

@@ -71,12 +71,72 @@ export class UsuarioService {
       const data = await response.json();
 
       if (!response.ok) {
-        return { message: data?.message || "Erro ao confirmar e-mail." };
+        return {
+          message: data?.message || "Erro ao confirmar e-mail.",
+          codigo: data?.codigo,
+        };
       }
 
       return data.message;
     } catch (error) {
       console.error("Erro inesperado ao confirmar e-mail:", error);
+      return { message: "Não foi possível conectar ao servidor." };
+    }
+  }
+
+  // Conta criada no checkout: cria a senha e confirma o e-mail com o token do link.
+  async ativarConta(
+    token: string,
+    password: string,
+    confirmPassword: string,
+  ): Promise<string | ApiError> {
+    try {
+      const response = await fetch(`${this.baseUrl}/usuario/ativar-conta`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, password, confirmPassword }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return {
+          message: data?.message || "Erro ao ativar conta.",
+          codigo: data?.codigo,
+        };
+      }
+
+      return data.message;
+    } catch (error) {
+      console.error("Erro inesperado ao ativar conta:", error);
+      return { message: "Não foi possível conectar ao servidor." };
+    }
+  }
+
+  async reenviarAtivacao(email: string): Promise<string | ApiError> {
+    try {
+      const response = await fetch(
+        `${this.baseUrl}/usuario/reenviar-ativacao`,
+        {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email }),
+        },
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        return {
+          message: data?.message || "Erro ao reenviar o link de ativação.",
+        };
+      }
+
+      return data.message;
+    } catch (error) {
+      console.error("Erro inesperado ao reenviar o link de ativação:", error);
       return { message: "Não foi possível conectar ao servidor." };
     }
   }

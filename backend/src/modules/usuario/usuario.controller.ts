@@ -1,10 +1,11 @@
 import { Request, Response } from "express";
+import type { Usuario } from "@prisma/client";
 import bcrypt from "bcrypt";
 import crypto from "node:crypto";
 import jwt from "jsonwebtoken";
 import { OAuth2Client } from "google-auth-library";
 import { usuarioService } from "./usuario.service.js";
-import resendEmailService from "../../utils/email.service.js";
+import resendEmailService from "../../utils/email/email.service.js";
 import { AuthRequest } from "../../types/auth.js";
 import sharp from "sharp";
 import { r2Service } from "../../utils/cloudflareR2.service.js";
@@ -20,6 +21,53 @@ import {
 } from "../../integration/meta/index.js";
 
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+// Envia o link certo para a conta: ativação (criar senha) para a conta do
+// checkout, que não tem senha, e confirmação de e-mail para o cadastro normal.
+// Se o token atual ainda vale, reenvia o mesmo link: um pedido repetido, ou
+// feito por outra pessoa com o mesmo e-mail (ex.: tentativa de login), não
+// invalida o link que já está na caixa de entrada. Sem token válido, gera um
+// novo de 24 h e só o salva depois do envio: se o Resend falhar, nada muda no
+// banco e o pedido pode ser repetido.
+// Fica fora da classe porque o Express chama os métodos do controller sem `this`.
+async function enviarNovoLink(usuario: Usuario): Promise<boolean> {
+  const tokenAtual =
+    usuario.emailVerificationToken &&
+    usuario.emailVerificationExpiresAt &&
+    usuario.emailVerificationExpiresAt > new Date()
+      ? usuario.emailVerificationToken
+      : null;
+
+  const emailVerificationToken =
+    tokenAtual ?? crypto.randomBytes(32).toString("hex");
+
+  // O Resend devolve o erro em vez de lançar exceção.
+  const { error } = usuario.password
+    ? await resendEmailService.enviarConfirmacaoEmail(
+        usuario.email,
+        emailVerificationToken,
+      )
+    : await resendEmailService.enviarAtivacaoConta(
+        usuario.email,
+        emailVerificationToken,
+      );
+
+  if (error) {
+    console.error(
+      `O Resend recusou o novo link do usuário ${usuario.id} (${error.name}): ${error.message}`,
+    );
+    return false;
+  }
+
+  if (!tokenAtual) {
+    await usuarioService.updateToken(usuario.id, {
+      emailVerificationToken,
+      emailVerificationExpiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24),
+    });
+  }
+
+  return true;
+}
 
 export class UsuarioController {
   async getInfoUsuario(req: AuthRequest, res: Response) {
@@ -98,35 +146,39 @@ export class UsuarioController {
             .status(409)
             .json({ message: "Falha na tentativa de cadastro!" });
         }
-        // Usuário existe, mas ainda não confirmou o e-mail
-        const tokenExpirado =
-          !usuarioExistente.emailVerificationExpiresAt ||
-          usuarioExistente.emailVerificationExpiresAt.getTime() <= Date.now();
+        // Conta criada no checkout (sem senha): a senha digitada aqui não é
+        // gravada, porque o cadastro não prova a posse do e-mail. Envia o link
+        // de ativação, onde a pessoa cria a senha a partir do próprio e-mail.
+        if (
+          usuarioExistente.provider === "LOCAL" &&
+          !usuarioExistente.password
+        ) {
+          if (!(await enviarNovoLink(usuarioExistente))) {
+            return res.status(500).json({
+              message:
+                "Não foi possível enviar o e-mail de ativação. Tente novamente em instantes.",
+            });
+          }
 
-        // Token ainda válido
-        if (!tokenExpirado) {
-          return res.status(409).json({
+          return res.status(200).json({
             message:
-              "Se o cadastro puder ser realizado, enviaremos as instruções para o e-mail informado.",
+              "Este e-mail já tem uma conta aguardando ativação. Enviamos um link para você criar sua senha.",
           });
         }
-        // Token expirado → gerar um novo
-        const emailVerificationToken = crypto.randomBytes(32).toString("hex");
-        const emailVerificationExpiresAt = new Date(
-          Date.now() + 1000 * 60 * 60 * 24,
-        );
-        await usuarioService.updateToken(usuarioExistente.id, {
-          emailVerificationToken,
-          emailVerificationExpiresAt,
-        });
 
-        await resendEmailService.enviarConfirmacaoEmail(
-          usuarioExistente.email,
-          emailVerificationToken,
-        );
+        // Cadastro normal ainda não confirmado: reenvia o link (o mesmo enquanto
+        // vale, um novo se venceu). A senha digitada agora não substitui a do
+        // primeiro cadastro, pelo mesmo motivo da conta do checkout.
+        if (!(await enviarNovoLink(usuarioExistente))) {
+          return res.status(500).json({
+            message:
+              "Não foi possível enviar o e-mail de confirmação. Tente novamente em instantes.",
+          });
+        }
+
         return res.status(200).json({
           message:
-            "Seu cadastro ainda não foi confirmado. Enviamos um novo e-mail de confirmação.",
+            "Este e-mail já tem um cadastro aguardando confirmação. Enviamos o link para o seu e-mail; depois de confirmar, entre com a senha do primeiro cadastro.",
         });
       }
       const passwordHash = await bcrypt.hash(password, 10);
@@ -142,7 +194,7 @@ export class UsuarioController {
         emailVerificationToken,
         emailVerificationExpiresAt,
       });
-      await resendEmailService.enviarConfirmacaoEmail(
+      const { error } = await resendEmailService.enviarConfirmacaoEmail(
         usuario.email,
         emailVerificationToken,
       );
@@ -151,6 +203,19 @@ export class UsuarioController {
         usuario,
         montarRastreio(rastreio, req.ip, req.get("user-agent")),
       );
+
+      // A conta já existe: entrar com e-mail e senha (ou cadastrar de novo)
+      // reenvia o link, então é isso que a pessoa precisa saber.
+      if (error) {
+        console.error(
+          `O Resend recusou a confirmação do usuário ${usuario.id} (${error.name}): ${error.message}`,
+        );
+
+        return res.status(500).json({
+          message:
+            "Sua conta foi criada, mas não conseguimos enviar o e-mail de confirmação. Em instantes, entre com seu e-mail e senha para receber o link.",
+        });
+      }
 
       return res.status(201).json({
         message:
@@ -180,12 +245,24 @@ export class UsuarioController {
       if (!usuario) {
         return res.status(400).json({
           message: "Token de confirmação inválido.",
+          codigo: "LINK_INVALIDO",
         });
       }
 
       if (usuario.emailVerified) {
         return res.status(400).json({
           message: "Este e-mail já foi confirmado.",
+          codigo: "LINK_INVALIDO",
+        });
+      }
+
+      // Conta criada no checkout: só é confirmada junto com a criação da senha,
+      // pela rota de ativação. Confirmar aqui deixaria a conta sem senha.
+      if (!usuario.password) {
+        return res.status(400).json({
+          message:
+            "Esta conta precisa de uma senha. Use o link de ativação enviado para o seu e-mail.",
+          codigo: "LINK_INVALIDO",
         });
       }
 
@@ -193,8 +270,17 @@ export class UsuarioController {
         !usuario.emailVerificationExpiresAt ||
         usuario.emailVerificationExpiresAt <= new Date()
       ) {
+        if (!(await enviarNovoLink(usuario))) {
+          return res.status(500).json({
+            message:
+              "Este link expirou e não conseguimos enviar um novo agora. Abra o link de novo em instantes.",
+          });
+        }
+
         return res.status(400).json({
-          message: "Token de confirmação expirado.",
+          message:
+            "Este link expirou. Enviamos um novo link de confirmação para o seu e-mail.",
+          codigo: "LINK_EXPIRADO",
         });
       }
 
@@ -212,6 +298,145 @@ export class UsuarioController {
 
       return res.status(500).json({
         message: "Erro ao confirmar e-mail.",
+      });
+    }
+  }
+
+  async ativarConta(req: Request, res: Response) {
+    try {
+      const { token, password, confirmPassword } = req.body ?? {};
+
+      if (typeof token !== "string" || !token.trim()) {
+        return res.status(400).json({
+          message: "Token de ativação não fornecido.",
+        });
+      }
+
+      if (
+        typeof password !== "string" ||
+        typeof confirmPassword !== "string" ||
+        !password ||
+        !confirmPassword
+      ) {
+        return res.status(400).json({
+          message: "Senha e confirmação de senha são obrigatórias.",
+        });
+      }
+
+      if (!isValidPassword(password)) {
+        return res.status(400).json({
+          message:
+            "A senha deve ter no mínimo 8 caracteres, incluindo letra maiúscula, minúscula e número.",
+        });
+      }
+
+      if (password !== confirmPassword) {
+        return res.status(400).json({
+          message: "As senhas não coincidem.",
+        });
+      }
+
+      const usuario = await usuarioService.findByEmailVerificationToken(token);
+
+      // A ativação é só para a conta criada no checkout, que não tem senha:
+      // uma senha existente nunca é sobrescrita por aqui.
+      if (!usuario || usuario.provider !== "LOCAL" || usuario.password) {
+        return res.status(400).json({
+          message: "Link de ativação inválido.",
+          codigo: "LINK_INVALIDO",
+        });
+      }
+
+      if (usuario.emailVerified) {
+        return res.status(400).json({
+          message: "Esta conta já está ativa.",
+          codigo: "LINK_INVALIDO",
+        });
+      }
+
+      if (
+        !usuario.emailVerificationExpiresAt ||
+        usuario.emailVerificationExpiresAt <= new Date()
+      ) {
+        if (!(await enviarNovoLink(usuario))) {
+          return res.status(500).json({
+            message:
+              "Este link expirou e não conseguimos enviar um novo agora. Tente novamente em instantes.",
+          });
+        }
+
+        return res.status(400).json({
+          message:
+            "Este link expirou. Enviamos um novo link de ativação para o seu e-mail.",
+          codigo: "LINK_EXPIRADO",
+        });
+      }
+
+      const passwordHash = await bcrypt.hash(password, 10);
+
+      await usuarioService.ativarConta(usuario.id, passwordHash);
+
+      return res.status(200).json({
+        message: "Conta ativada com sucesso. Entre com seu e-mail e a nova senha.",
+      });
+    } catch (error) {
+      console.error("Erro ao ativar conta:", error);
+
+      return res.status(500).json({
+        message: "Erro interno ao ativar conta.",
+      });
+    }
+  }
+
+  async reenviarAtivacao(req: Request, res: Response) {
+    const respostaPadrao = {
+      message:
+        "Se houver uma conta aguardando ativação para este e-mail, enviaremos um novo link.",
+    };
+
+    try {
+      const { email } = req.body ?? {};
+
+      if (typeof email !== "string" || !email.trim()) {
+        return res.status(400).json({
+          message: "E-mail é obrigatório.",
+        });
+      }
+
+      const emailLowerCase = email.trim().toLowerCase();
+
+      if (!isValidEmail(emailLowerCase)) {
+        return res.status(400).json({
+          message: "E-mail inválido.",
+        });
+      }
+
+      const usuario = await usuarioService.findByEmail(emailLowerCase);
+
+      // Só a conta criada no checkout (LOCAL, sem senha e não verificada) é
+      // ativada por aqui; o cadastro normal usa a confirmação de e-mail.
+      if (
+        !usuario ||
+        usuario.provider !== "LOCAL" ||
+        usuario.password ||
+        usuario.emailVerified
+      ) {
+        return res.status(200).json(respostaPadrao);
+      }
+
+      if (!(await enviarNovoLink(usuario))) {
+        return res.status(500).json({
+          message:
+            "Não foi possível enviar o e-mail de ativação. Tente novamente em instantes.",
+        });
+      }
+
+      return res.status(200).json(respostaPadrao);
+    } catch (error) {
+      console.error("Erro ao reenviar e-mail de ativação:", error);
+
+      return res.status(500).json({
+        message: "Erro interno ao reenviar e-mail de ativação.",
       });
     }
   }
@@ -242,9 +467,19 @@ export class UsuarioController {
         });
       }
 
-      if (!usuario.emailVerified) {
+      // Conta criada no checkout: ainda não tem senha para comparar. Envia o
+      // link de ativação e avisa a pessoa para criar a senha por ele.
+      if (!usuario.emailVerified && !usuario.password) {
+        if (!(await enviarNovoLink(usuario))) {
+          return res.status(500).json({
+            message:
+              "Sua conta ainda não foi ativada e não conseguimos enviar o link agora. Tente novamente em instantes.",
+          });
+        }
+
         return res.status(403).json({
-          message: "Confirme seu e-mail antes de entrar.",
+          message:
+            "Sua conta ainda não foi ativada. Enviamos um link para o seu e-mail para você criar sua senha.",
         });
       }
 
@@ -259,6 +494,22 @@ export class UsuarioController {
       if (!passwordValid) {
         return res.status(401).json({
           message: "E-mail ou senha inválidos.",
+        });
+      }
+
+      // Cadastro normal ainda não confirmado: com a senha certa, reenvia o link
+      // (o mesmo, enquanto vale) para quem perdeu ou não recebeu o primeiro e-mail.
+      if (!usuario.emailVerified) {
+        if (!(await enviarNovoLink(usuario))) {
+          return res.status(500).json({
+            message:
+              "Seu e-mail ainda não foi confirmado e não conseguimos enviar o link agora. Tente novamente em instantes.",
+          });
+        }
+
+        return res.status(403).json({
+          message:
+            "Seu e-mail ainda não foi confirmado. Enviamos um link de confirmação para o seu e-mail.",
         });
       }
 
@@ -310,11 +561,28 @@ export class UsuarioController {
         });
       }
 
+      // Sem a confirmação do Google, o e-mail não prova nada: daria para criar
+      // conta ou assumir a conta do checkout com um e-mail que não é seu.
+      if (payload.email_verified !== true) {
+        return res.status(403).json({
+          message: "O e-mail desta conta Google ainda não foi verificado.",
+        });
+      }
+
       const nome = payload.name;
-      const email = payload.email;
+      const email = payload.email.toLowerCase();
       const imageUrl = payload.picture ?? null;
 
-      const usuario = await usuarioService.findByEmail(email);
+      let usuario = await usuarioService.findByEmail(email);
+
+      // Conta criada no checkout (sem senha): o Google confirmou o e-mail, o que
+      // vale tanto quanto o link de ativação. Vincula a conta e entra.
+      if (usuario && usuario.provider === "LOCAL" && !usuario.password) {
+        usuario = await usuarioService.vincularGoogle(
+          usuario.id,
+          usuario.imageUrl ?? imageUrl,
+        );
+      }
 
       if (!usuario) {
         const novoUsuario = await usuarioService.createGoogle({
@@ -419,7 +687,7 @@ export class UsuarioController {
 
       if (!usuario) {
         return res.status(404).json({
-          message: "Usuário não encontrado.",
+          message: "Erro interno ao enviar código de recuperação.",
         });
       }
 
@@ -452,7 +720,27 @@ export class UsuarioController {
         resetTokenExpiresAt,
       });
 
-      await resendEmailService.enviarTokenPassword(usuario.email, resetToken);
+      const { error } = await resendEmailService.enviarTokenPassword(
+        usuario.email,
+        resetToken,
+      );
+
+      // Sem e-mail, o código não serve: apaga para a pessoa poder pedir outro
+      // na hora, em vez de ficar 30 minutos bloqueada por um código que não chegou.
+      if (error) {
+        console.error(
+          `O Resend recusou o código de recuperação do usuário ${usuario.id} (${error.name}): ${error.message}`,
+        );
+        await usuarioService.updateToken(usuario.id, {
+          resetPasswordToken: null,
+          resetTokenExpiresAt: null,
+        });
+
+        return res.status(500).json({
+          message:
+            "Não foi possível enviar o código agora. Tente novamente em instantes.",
+        });
+      }
 
       return res.status(200).json({
         message: "Código de recuperação enviado para o e-mail.",
@@ -578,12 +866,7 @@ export class UsuarioController {
       }
       const hashedPassword = await bcrypt.hash(password, 10);
 
-      await usuarioService.updateSenha(emailLowerCase, hashedPassword);
-
-      await usuarioService.updateToken(usuario.id, {
-        resetPasswordToken: null,
-        resetTokenExpiresAt: null,
-      });
+      await usuarioService.redefinirSenhaPorCodigo(usuario.id, hashedPassword);
 
       return res.status(200).json({
         message: "Senha redefinida com sucesso.",

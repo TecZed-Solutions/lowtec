@@ -1,10 +1,17 @@
-import { resend } from "../config/resend.js";
+import { resend } from "../../config/resend.js";
 import {
   CompraEmail,
+  templateAtivacaoConta,
   templateCodigoSenha,
   templateCompraConfirmada,
   templateConfirmacaoEmail,
 } from "./emailTemplates.js";
+
+// Mesma página da confirmação de e-mail: `tipo=ativacao` faz o frontend pedir
+// a senha e chamar a rota de ativação. Usada pelo e-mail de compra e pelo reenvio.
+function urlAtivacao(token: string) {
+  return `${process.env.FRONTEND_URL}/confirmar-email?token=${token}&tipo=ativacao`;
+}
 
 class ResendEmailService {
   async enviarConfirmacaoEmail(email: string, verificationToken: string) {
@@ -20,6 +27,18 @@ class ResendEmailService {
     });
   }
 
+  async enviarAtivacaoConta(email: string, activationToken: string) {
+    const { html, text } = templateAtivacaoConta(urlAtivacao(activationToken));
+
+    return resend.emails.send({
+      from: process.env.RESEND_FROM_EMAIL!,
+      to: email,
+      subject: "Ative sua conta na LowTec",
+      html,
+      text,
+    });
+  }
+
   // Com token, o botão leva à ativação da conta; sem token, à Área do Usuário.
   // A chave de idempotência evita um segundo envio quando o job é repetido.
   async enviarCompraConfirmada(
@@ -29,7 +48,7 @@ class ResendEmailService {
     idempotencyKey: string,
   ) {
     const url = tokenAtivacao
-      ? `${process.env.FRONTEND_URL}/ativar-conta?token=${tokenAtivacao}`
+      ? urlAtivacao(tokenAtivacao)
       : `${process.env.FRONTEND_URL}/perfil`;
     const { assunto, html, text } = templateCompraConfirmada(
       compra,

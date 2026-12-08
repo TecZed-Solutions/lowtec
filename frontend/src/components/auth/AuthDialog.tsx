@@ -70,6 +70,9 @@ export default function AuthDialog({
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [emailCadastrado, setEmailCadastrado] = useState("");
+  // O cadastro devolve o próximo passo: confirmar um cadastro novo, confirmar
+  // um que já existia ou criar a senha de uma conta do checkout.
+  const [proximoPasso, setProximoPasso] = useState("");
   const [entrandoGoogle, setEntrandoGoogle] = useState(false);
 
   useEffect(() => {
@@ -159,6 +162,7 @@ export default function AuthDialog({
     }
 
     setEmailCadastrado(email);
+    setProximoPasso(resultado);
     trocarModo("verificar");
   };
 
@@ -179,22 +183,16 @@ export default function AuthDialog({
             {mode === "verificar" ? "Confira seu e-mail" : COPY[mode].title}
           </DialogTitle>
           <DialogDescription className="text-text2">
-            {mode === "verificar" ? (
-              <>
-                Enviamos um link de confirmação para{" "}
-                <strong className="text-text1">{emailCadastrado}</strong>. Abra
-                o e-mail e clique no link para ativar sua conta.
-              </>
-            ) : (
-              COPY[mode].description
-            )}
+            {mode === "verificar" ? proximoPasso : COPY[mode].description}
           </DialogDescription>
         </DialogHeader>
 
         {mode === "verificar" ? (
           <>
             <p className="text-text3 text-center text-sm">
-              Não chegou? Confira a caixa de spam.
+              Enviado para{" "}
+              <strong className="text-text2">{emailCadastrado}</strong>. Não
+              chegou? Confira a caixa de spam.
             </p>
             <Button
               variant="secondary"

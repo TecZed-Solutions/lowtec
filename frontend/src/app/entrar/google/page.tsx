@@ -29,6 +29,10 @@ function mensagemErro(erro: unknown, error: unknown) {
     return "Este e-mail já tem cadastro com senha. Entre com o seu e-mail e senha.";
   }
 
+  if (erro === "email-nao-verificado") {
+    return "O e-mail desta conta Google ainda não foi verificado. Verifique-o no Google ou crie sua conta com e-mail e senha.";
+  }
+
   if (typeof erro === "string" || typeof error === "string") {
     return "Não foi possível entrar com o Google. Tente novamente.";
   }

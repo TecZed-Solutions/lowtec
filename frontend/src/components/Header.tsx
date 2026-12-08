@@ -55,7 +55,7 @@ export default function Header() {
           </Link>
         </div>
       ) : (
-        <AuthDialogLazy />
+        <AuthDialogLazy abrirPeloLink />
       )}
     </header>
   );

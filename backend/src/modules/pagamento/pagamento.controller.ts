@@ -10,7 +10,7 @@ import { montarRastreio } from "../../integration/meta/index.js";
 import { compraService } from "../compra/compra.service.js";
 import { usuarioService } from "../usuario/usuario.service.js";
 import { isValidEmail, isValidUUID } from "../../utils/regex.js";
-import { telefoneNacional } from "../../utils/telefone.js";
+import { telefoneNacional } from "../../utils/functions.js";
 import {
   chaveDownloadValida,
   gerarChaveDownload,

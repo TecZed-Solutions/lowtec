@@ -71,7 +71,7 @@ export class UsuarioService {
   // verificado. Não gera sessão nem token de confirmação.
   async createCheckout(
     data: CriarUsuarioCheckoutDTO,
-    token: {
+    tokenEmail: {
       value: string;
       expiresAt: Date;
     },
@@ -82,8 +82,8 @@ export class UsuarioService {
         password: null,
         provider: Provider.LOCAL,
         emailVerified: false,
-        emailVerificationToken: token.value,
-        emailVerificationExpiresAt: token.expiresAt,
+        emailVerificationToken: tokenEmail.value,
+        emailVerificationExpiresAt: tokenEmail.expiresAt,
       },
     });
   }
@@ -108,6 +108,51 @@ export class UsuarioService {
     return prisma.usuario.update({
       where: { email },
       data: { password },
+    });
+  }
+
+  // ATIVAR CONTA: grava a senha e confirma o e-mail numa única escrita,
+  // invalidando o token de ativação para que o link não seja usado de novo.
+  async ativarConta(id: string, password: string): Promise<Usuario> {
+    return prisma.usuario.update({
+      where: { id },
+      data: {
+        password,
+        emailVerified: true,
+        emailVerificationToken: null,
+        emailVerificationExpiresAt: null,
+      },
+    });
+  }
+
+  // REDEFINIR SENHA PELO CÓDIGO: o código chegou no e-mail da pessoa, então
+  // também confirma o e-mail. Uma conta do checkout sai daqui pronta para entrar.
+  async redefinirSenhaPorCodigo(id: string, password: string): Promise<Usuario> {
+    return prisma.usuario.update({
+      where: { id },
+      data: {
+        password,
+        resetPasswordToken: null,
+        resetTokenExpiresAt: null,
+        emailVerified: true,
+        emailVerificationToken: null,
+        emailVerificationExpiresAt: null,
+      },
+    });
+  }
+
+  // VINCULAR GOOGLE: conta do checkout (sem senha) que entrou pelo Google. O
+  // Google já confirmou o e-mail; a conta passa a ser GOOGLE e mantém as compras.
+  async vincularGoogle(id: string, imageUrl: string | null): Promise<Usuario> {
+    return prisma.usuario.update({
+      where: { id },
+      data: {
+        provider: Provider.GOOGLE,
+        emailVerified: true,
+        emailVerificationToken: null,
+        emailVerificationExpiresAt: null,
+        imageUrl,
+      },
     });
   }
 

@@ -1,4 +1,5 @@
 import type { Prisma } from "@prisma/client";
+import { formatarReais } from "../functions.js";
 
 const CORES = {
   fundo: "#050505",
@@ -17,6 +18,16 @@ const FONTE_TITULO =
 
 const ESTILO_PARAGRAFO = `margin:0 0 16px;font-family:${FONTE};font-size:16px;line-height:1.6;color:${CORES.texto2};`;
 const ESTILO_NOTA = `margin:0;font-family:${FONTE};font-size:14px;line-height:1.6;color:${CORES.texto3};`;
+
+// Nome do cliente e dos produtos vêm do banco (o nome é digitado no checkout).
+function escaparHtml(texto: string) {
+  return texto
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 interface EmailRenderizado {
   html: string;
@@ -154,23 +165,51 @@ export function templateConfirmacaoEmail(url: string): EmailRenderizado {
   return { html, text };
 }
 
+// Mesmo visual da confirmação, com o texto de quem ainda vai criar a senha:
+// conta criada no checkout ou reenvio do link de ativação.
+export function templateAtivacaoConta(url: string): EmailRenderizado {
+  const aviso =
+    "Se você não fez uma compra nem criou uma conta na LowTec, é só ignorar este e-mail.";
 
+  const html = layout({
+    assunto: "Ative sua conta na LowTec",
+    preheader: "Crie sua senha para entrar na Área do Usuário.",
+    titulo: "Ative sua",
+    destaque: "conta.",
+    aviso,
+    conteudo: `
+      <p style="${ESTILO_PARAGRAFO}">Para ativar sua conta na LowTec, clique no botão abaixo e crie sua senha. Depois é só entrar com seu e-mail e a nova senha para acessar a Área do Usuário.</p>
 
-// Nome do cliente e dos produtos vêm do banco (o nome é digitado no checkout).
-function escaparHtml(texto: string) {
-  return texto
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0;">
+        <tr>
+          <td bgcolor="${CORES.marca}" style="background-color:${CORES.marca};box-shadow:0 10px 40px -10px rgba(73,229,16,0.6);">
+            <a href="${url}" target="_blank" style="display:inline-block;padding:16px 32px;font-family:${FONTE};font-size:16px;font-weight:800;color:${CORES.fundo};text-decoration:none;">Criar minha senha &rarr;</a>
+          </td>
+        </tr>
+      </table>
 
-function formatarReais(valor: Prisma.Decimal) {
-  return Number(valor.toFixed(2)).toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
+      <p style="${ESTILO_NOTA}">O link vale por 24 horas.</p>
+
+      <div style="border-top:1px dashed ${CORES.divisor};margin:28px 0 20px;line-height:0;font-size:0;">&nbsp;</div>
+
+      <p style="margin:0 0 8px;font-family:${FONTE};font-size:13px;line-height:1.6;color:${CORES.texto3};">Se o botão não funcionar, copie e cole este link no navegador:</p>
+      <p style="margin:0;font-family:${FONTE};font-size:13px;line-height:1.6;word-break:break-all;"><a href="${url}" target="_blank" style="color:${CORES.marca};">${url}</a></p>
+    `,
   });
+
+  const text = [
+    "Ative sua conta na LowTec",
+    "",
+    "Para ativar sua conta na LowTec, acesse o link abaixo e crie sua senha. Depois é só entrar com seu e-mail e a nova senha para acessar a Área do Usuário:",
+    "",
+    url,
+    "",
+    "O link vale por 24 horas.",
+    "",
+    aviso,
+  ].join("\n");
+
+  return { html, text };
 }
 
 export function templateCompraConfirmada(
@@ -240,9 +279,7 @@ export function templateCompraConfirmada(
     "",
     `Olá, ${primeiroNome}! Recebemos o pagamento do pedido #${compra.pedido}.`,
     "",
-    ...compra.itens.map(
-      (item) => `${item.nome}: ${formatarReais(item.valor)}`,
-    ),
+    ...compra.itens.map((item) => `${item.nome}: ${formatarReais(item.valor)}`),
     `Total: ${formatarReais(compra.total)}`,
     "",
     chamada,

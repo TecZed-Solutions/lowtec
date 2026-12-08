@@ -15,8 +15,9 @@ function sessaoValida(token: string | undefined) {
 }
 
 export function proxy(request: NextRequest) {
+  // `entrar=1` faz a home abrir o login; depois dele, o AuthDialog leva a /perfil.
   if (!sessaoValida(request.cookies.get("JWT_USUARIO")?.value)) {
-    return NextResponse.redirect(new URL("/", request.url));
+    return NextResponse.redirect(new URL("/?entrar=1", request.url));
   }
 
   return NextResponse.next();

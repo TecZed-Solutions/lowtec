@@ -4,7 +4,7 @@ import { RastreioPagamento, Utm } from "../../types/pagamento.js";
 import { Pagamento } from "@prisma/client";
 import { usuarioService } from "../../modules/usuario/usuario.service.js";
 import { compraService } from "../../modules/compra/compra.service.js";
-import { telefoneInternacional } from "../../utils/telefone.js";
+import { telefoneInternacional } from "../../utils/functions.js";
 
 const VERSAO_API = "v26.0";
 const FORMATO_COOKIE_META = /^fb\.[0-2]\.\d{10,13}\.[\w.-]+$/;

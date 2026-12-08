@@ -1,5 +1,5 @@
 import axios from "axios";
-import { telefoneInternacional } from "../../utils/telefone.js";
+import { telefoneInternacional } from "../../utils/functions.js";
 
 interface Item {
   description: string;

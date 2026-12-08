@@ -1,6 +1,7 @@
 import { Router } from "express";
 import {
   globalRateLimit,
+  loginRateLimit,
   restrictRateLimit,
 } from "../../utils/rateLimit.service.js";
 import { usuarioController } from "./usuario.controller.js";
@@ -23,7 +24,19 @@ rotaUsuario.post(
   usuarioController.verificarEmailLocal,
 );
 
-rotaUsuario.post("/login-local", usuarioController.loginLocal);
+rotaUsuario.patch(
+  "/ativar-conta",
+  restrictRateLimit,
+  usuarioController.ativarConta,
+);
+
+rotaUsuario.post(
+  "/reenviar-ativacao",
+  restrictRateLimit,
+  usuarioController.reenviarAtivacao,
+);
+
+rotaUsuario.post("/login-local", loginRateLimit, usuarioController.loginLocal);
 
 rotaUsuario.post("/login-google", usuarioController.loginGoogle);
 

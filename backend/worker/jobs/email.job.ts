@@ -4,7 +4,7 @@ import { DadosJob } from "../../src/types/fila.js";
 import { pagamentoService } from "../../src/modules/pagamento/pagamento.service.js";
 import { usuarioService } from "../../src/modules/usuario/usuario.service.js";
 import { compraService } from "../../src/modules/compra/compra.service.js";
-import resendEmailService from "../../src/utils/email.service.js";
+import resendEmailService from "../../src/utils/email/email.service.js";
 
 export async function enviarEmailCompra(job: Job<DadosJob>) {
   const pagamento = await pagamentoService.findById(job.data.pagamentoId);
