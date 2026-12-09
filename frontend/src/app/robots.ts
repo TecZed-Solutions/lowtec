@@ -10,6 +10,7 @@ export default function robots(): MetadataRoute.Robots {
         "/api/",
         "/perfil",
         "/checkout",
+        "/*/checkout",
         "/entrar",
         "/confirmar-email",
         "/recuperar-senha",

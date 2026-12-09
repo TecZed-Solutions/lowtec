@@ -3,10 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Check, LockKeyhole } from "lucide-react";
 
-import { PRODUCT } from "@/config/product";
-import { OFFER, TRUST } from "@/constants/offer";
-import { formatarMoeda } from "@/lib/utils";
-import capaEbook from "@public/Capa_Voce_Em_Cem_Versoes.png";
+import "@/app/meu-ensaio-de-natal/tema.css";
+import { PRODUCTS } from "@/config/product";
+import { TRUST } from "@/constants/offer";
+import { cn, formatarMoeda } from "@/lib/utils";
 import logoSubmark from "@public/logo_submark.svg";
 
 import FinalizarCompra from "./_components/FinalizarCompra";
@@ -16,18 +16,35 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function CheckoutPage() {
-  const temDesconto = Number(PRODUCT.discount) > 0;
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return Object.keys(PRODUCTS).map((slug) => ({ slug }));
+}
+
+export default async function CheckoutPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const produto = PRODUCTS[slug];
+  const temDesconto = Number(produto.discount) > 0;
 
   const linhas = [
-    { label: "Subtotal", value: formatarMoeda(PRODUCT.valor) },
+    { label: "Subtotal", value: formatarMoeda(produto.valor) },
     ...(temDesconto
-      ? [{ label: "Desconto", value: `− ${formatarMoeda(PRODUCT.discount)}` }]
+      ? [{ label: "Desconto", value: `− ${formatarMoeda(produto.discount)}` }]
       : []),
   ];
 
   return (
-    <div className="bg-fundo relative isolate flex-1 overflow-hidden">
+    <div
+      className={cn(
+        "bg-fundo relative isolate flex-1 overflow-hidden",
+        produto.tema,
+      )}
+    >
       <div
         aria-hidden="true"
         className="bg-marca/10 absolute -top-40 left-1/2 -z-10 size-120 -translate-x-1/2 rounded-full blur-[120px]"
@@ -53,7 +70,7 @@ export default function CheckoutPage() {
 
       <main className="mx-auto max-w-5xl px-6 py-8 lg:py-14">
         <Link
-          href="/#comprar"
+          href={produto.landing}
           className="font-ui text-text2 hover:text-marca inline-flex items-center gap-1.5 text-sm font-bold transition-colors"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
@@ -80,21 +97,21 @@ export default function CheckoutPage() {
             </h2>
 
             <div className="flex items-center gap-5">
-              <div className="bg-fundo2 relative w-16 shrink-0 overflow-hidden rounded-r-md shadow-[10px_16px_40px_-16px_rgba(0,0,0,0.9)] ring-1 ring-white/10 sm:w-24">
-                <Image
-                  src={capaEbook}
-                  alt="Capa do e-book Você em 100 versões"
-                  width={1055}
-                  height={1491}
-                  sizes="6rem"
-                  loading="eager"
-                  className="h-auto w-full"
-                />
-              </div>
+              {produto.capa && (
+                <div className="bg-fundo2 relative w-16 shrink-0 overflow-hidden rounded-r-md shadow-[10px_16px_40px_-16px_rgba(0,0,0,0.9)] ring-1 ring-white/10 sm:w-24">
+                  <Image
+                    src={produto.capa}
+                    alt={`Capa do e-book ${produto.name}`}
+                    sizes="6rem"
+                    loading="eager"
+                    className="h-auto w-full"
+                  />
+                </div>
+              )}
 
               <div className="min-w-0">
                 <p className="font-display text-text1 text-2xl leading-tight font-black tracking-tight italic sm:text-3xl">
-                  {PRODUCT.name}
+                  {produto.name}
                 </p>
                 <p className="text-text3 mt-2 text-sm">
                   E-book digital · Acesso imediato
@@ -102,28 +119,30 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            <div className="mt-8 hidden border-t border-dashed border-white/10 pt-6 lg:block">
-              <h3 className="font-ui text-text1 text-sm font-bold">
-                O que está incluso
-              </h3>
-              <ul className="mt-4 flex flex-col gap-3">
-                {OFFER.includes.map((item) => (
-                  <li
-                    key={item}
-                    className="text-text2 flex items-start gap-3 text-sm"
-                  >
-                    <span className="bg-marca/15 text-marca ring-marca/30 mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full ring-1">
-                      <Check
-                        className="size-3"
-                        strokeWidth={3}
-                        aria-hidden="true"
-                      />
-                    </span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {produto.inclusos && (
+              <div className="mt-8 hidden border-t border-dashed border-white/10 pt-6 lg:block">
+                <h3 className="font-ui text-text1 text-sm font-bold">
+                  O que está incluso
+                </h3>
+                <ul className="mt-4 flex flex-col gap-3">
+                  {produto.inclusos.map((item) => (
+                    <li
+                      key={item}
+                      className="text-text2 flex items-start gap-3 text-sm"
+                    >
+                      <span className="bg-marca/15 text-marca ring-marca/30 mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full ring-1">
+                        <Check
+                          className="size-3"
+                          strokeWidth={3}
+                          aria-hidden="true"
+                        />
+                      </span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             <dl className="mt-6 grid gap-3 border-t border-dashed border-white/10 pt-6 text-sm lg:mt-8">
               {linhas.map(({ label, value }) => (
@@ -140,7 +159,7 @@ export default function CheckoutPage() {
                   </span>
                 </dt>
                 <dd className="font-display text-marca text-4xl leading-none font-black tracking-tight italic">
-                  {formatarMoeda(PRODUCT.valor, PRODUCT.discount)}
+                  {formatarMoeda(produto.valor, produto.discount)}
                 </dd>
               </div>
             </dl>
@@ -158,7 +177,7 @@ export default function CheckoutPage() {
             </h2>
 
             <div className="mt-5">
-              <FinalizarCompra />
+              <FinalizarCompra produto={produto} />
             </div>
 
             <ul className="text-text3 mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-dashed border-white/10 pt-5 text-xs">

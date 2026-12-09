@@ -128,7 +128,7 @@ export default function Proof() {
         </div>
 
         <div className="mt-12 flex flex-col items-center gap-3 lg:mt-28">
-          <CtaButton href="/checkout">
+          <CtaButton href="/voce-em-100-versoes/checkout">
             Quero esse resultado
             <ArrowRight className="transition-transform group-hover:translate-x-1" />
           </CtaButton>

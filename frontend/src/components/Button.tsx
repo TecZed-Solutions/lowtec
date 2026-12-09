@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 const VARIANTS = {
   primary:
-    "bg-marca font-ui text-fundo hover:bg-marca/85 -skew-x-12 px-8 py-4 text-base font-extrabold shadow-[0_10px_40px_-10px_rgba(73,229,16,0.6)]",
+    "bg-marca font-ui text-fundo hover:bg-marca/85 -skew-x-12 px-8 py-4 text-base font-extrabold shadow-[0_10px_40px_-10px_color-mix(in_oklab,var(--marca)_60%,transparent)]",
   secondary:
     "text-text1 h-11 rounded-lg bg-white/5 px-5 text-sm font-bold border border-white/10 hover:bg-white/10",
 } as const;

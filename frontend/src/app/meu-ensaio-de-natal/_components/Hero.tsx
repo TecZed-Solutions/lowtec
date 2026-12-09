@@ -7,10 +7,15 @@ import {
 } from "lucide-react";
 
 import CtaButton from "@/components/CtaButton";
+import { PRODUCTS } from "@/config/product";
+import { formatarMoeda } from "@/lib/utils";
 
 import Header from "./Header";
 import HeroPattern from "./HeroPattern";
 import ProductShowcase from "./ProductShowcase";
+
+const produto = PRODUCTS["meu-ensaio-de-natal"];
+const temDesconto = Number(produto.discount) > 0;
 
 const items = [
   {
@@ -63,7 +68,7 @@ export default function Hero() {
               id="hero-title"
               className="font-display text-text1 text-center text-[clamp(2.5rem,6.5vw,4.75rem)] leading-[0.95] font-black tracking-tight italic lg:text-left"
             >
-              Seu ensaio de Natal <br />
+              Ensaio de Natal <br />
               <span className="from-marca to-text1 bg-linear-to-r bg-clip-text pr-2 text-transparent">
                 com uma única foto sua.
               </span>
@@ -76,10 +81,23 @@ export default function Hero() {
             </p>
 
             <div className="motion-safe:animate-fade-in-up flex flex-col items-center gap-7 lg:items-start">
-              <CtaButton href="/checkout?produto=meu-ensaio-de-natal">
-                Quero meu ensaio
-                <ArrowRight className="transition-transform group-hover:translate-x-1" />
-              </CtaButton>
+              <div className="flex w-full flex-col items-center justify-between gap-4 sm:flex-row">
+                <p className="text-text3 flex flex-wrap items-baseline justify-center gap-x-2 text-sm lg:justify-start">
+                  {temDesconto && (
+                    <span>
+                      De <s>{formatarMoeda(produto.valor)}</s> por
+                    </span>
+                  )}
+                  <span className="font-display text-marca text-3xl leading-none font-black tracking-tight italic">
+                    {formatarMoeda(produto.valor, produto.discount)}
+                  </span>
+                </p>
+
+                <CtaButton href="/meu-ensaio-de-natal/checkout">
+                  Quero meu ensaio
+                  <ArrowRight className="transition-transform group-hover:translate-x-1" />
+                </CtaButton>
+              </div>
 
               <div className="grid w-full max-w-lg grid-cols-2 gap-3">
                 {items.map((item) => {

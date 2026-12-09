@@ -18,12 +18,14 @@ import {
 import BotaoDownload from "@/components/BotaoDownload";
 import Button from "@/components/Button";
 import CtaButton from "@/components/CtaButton";
-import { PRODUCT } from "@/config/product";
+import { PRODUCTS } from "@/config/product";
 import { UsuarioContext } from "@/contexts/UsuarioContext";
 import { useAuth } from "@/hooks/useAuth";
 import { formatarMoeda } from "@/lib/utils";
 import { pagamentoService } from "@/services/pagamento.service";
 import capaEbook from "@public/Capa_Voce_Em_Cem_Versoes.png";
+
+const PRODUCT = PRODUCTS["voce-em-100-versoes"];
 
 type Status =
   "verificando" | "confirmado" | "pendente" | "encerrado" | "invalido";
@@ -280,7 +282,7 @@ export default function PagamentoSucesso({
         </Descricao>
         {resumo}
         <CtaButton
-          href="/checkout"
+          href="/voce-em-100-versoes/checkout"
           className="mt-8 w-full justify-center py-3.5"
         >
           Tentar novamente

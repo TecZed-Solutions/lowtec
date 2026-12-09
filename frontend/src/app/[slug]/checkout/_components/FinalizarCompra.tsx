@@ -18,13 +18,12 @@ import FormAlert from "@/components/FormAlert";
 import Input from "@/components/Input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LEGAL_ROTA } from "@/config/legal";
-import { PRODUCT } from "@/config/product";
 import { UsuarioContext } from "@/contexts/UsuarioContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useMask } from "@/hooks/useMask";
 import {
-  PARAMETROS_META,
   dadosRastreio,
+  parametrosMeta,
   rastrear,
   rastrearPersonalizado,
 } from "@/lib/meta-pixel";
@@ -32,6 +31,7 @@ import { iniciais } from "@/lib/utils";
 import { compraService } from "@/services/compra.service";
 import { pagamentoService } from "@/services/pagamento.service";
 import type { DadosComprador } from "@/types/pagamento";
+import type { Produto } from "@/types/produto";
 
 function Verificando({ texto }: { texto: string }) {
   return (
@@ -91,7 +91,7 @@ function AvisoPagamento() {
   );
 }
 
-export default function FinalizarCompra() {
+export default function FinalizarCompra({ produto }: { produto: Produto }) {
   const { usuario, carregando } = useAuth(UsuarioContext);
   const { phone: mascararTelefone } = useMask();
   const usuarioId = usuario?.id;
@@ -99,10 +99,11 @@ export default function FinalizarCompra() {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const cadastroRastreado = useRef(false);
+  const parametros = parametrosMeta(produto);
 
   useEffect(() => {
-    rastrear("InitiateCheckout", PARAMETROS_META, { unico: true });
-  }, []);
+    rastrear("InitiateCheckout", parametrosMeta(produto), { unico: true });
+  }, [produto]);
 
   useEffect(() => {
     if (!usuarioId) return;
@@ -113,14 +114,14 @@ export default function FinalizarCompra() {
       if (!ativo) return;
       setJaComprou(
         Array.isArray(compras) &&
-          compras.some((compra) => compra.produtoId === PRODUCT.id),
+          compras.some((compra) => compra.produtoId === produto.id),
       );
     });
 
     return () => {
       ativo = false;
     };
-  }, [usuarioId]);
+  }, [usuarioId, produto.id]);
 
   useEffect(() => {
     const restaurar = (event: PageTransitionEvent) => {
@@ -134,7 +135,7 @@ export default function FinalizarCompra() {
   const handleInicioDados = () => {
     if (cadastroRastreado.current) return;
     cadastroRastreado.current = true;
-    rastrearPersonalizado("InitiateRegistration", PARAMETROS_META, {
+    rastrearPersonalizado("InitiateRegistration", parametros, {
       unico: true,
     });
   };
@@ -142,17 +143,17 @@ export default function FinalizarCompra() {
   const handlePagar = async (comprador?: DadosComprador) => {
     setErro(null);
     setEnviando(true);
-    rastrear("AddPaymentInfo", PARAMETROS_META);
+    rastrear("AddPaymentInfo", parametros);
 
     const rastreio = dadosRastreio();
     const resultado =
       !usuario && comprador
         ? await pagamentoService.createWithoutUser(
-            PRODUCT.id,
+            produto.id,
             comprador,
             rastreio,
           )
-        : await pagamentoService.create(PRODUCT.id, rastreio);
+        : await pagamentoService.create(produto.id, rastreio);
 
     if (typeof resultado !== "string") {
       setEnviando(false);

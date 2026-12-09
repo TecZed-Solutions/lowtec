@@ -1,4 +1,3 @@
-import { PRODUCT } from "@/config/product";
 import { precoFinal } from "@/lib/utils";
 import {
   EventoPersonalizado,
@@ -9,6 +8,7 @@ import {
   Utm,
 } from "@/types/meta-pixel";
 import type { RastreioPagamento } from "@/types/pagamento";
+import type { Produto } from "@/types/produto";
 
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 const CHAVE_ORIGEM = "lowtec:origem";
@@ -16,14 +16,16 @@ const CHAVE_EVENTOS_UNICOS = "lowtec:pixel:eventos";
 const VALIDADE_ORIGEM_MS = 90 * 24 * 60 * 60 * 1000;
 const CHAVES_UTM = ["source", "medium", "campaign", "content", "term"] as const;
 
-export const PARAMETROS_META = {
-  content_ids: [PRODUCT.id],
-  content_name: PRODUCT.name,
-  content_type: "product",
-  currency: "BRL",
-  value: precoFinal(PRODUCT.valor, PRODUCT.discount),
-  num_items: 1,
-} satisfies ParametrosEvento;
+export function parametrosMeta(produto: Produto) {
+  return {
+    content_ids: [produto.id],
+    content_name: produto.name,
+    content_type: "product",
+    currency: "BRL",
+    value: precoFinal(produto.valor, produto.discount),
+    num_items: 1,
+  } satisfies ParametrosEvento;
+}
 
 const unicosNaSessao = new Set<string>();
 

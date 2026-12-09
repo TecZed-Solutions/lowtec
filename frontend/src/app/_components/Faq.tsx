@@ -32,7 +32,7 @@ export default function Faq() {
             conversa.
           </p>
 
-          <CtaButton href="/checkout">
+          <CtaButton href="/voce-em-100-versoes/checkout">
             Quero o e-book
             <ArrowRight className="transition-transform group-hover:translate-x-1" />
           </CtaButton>

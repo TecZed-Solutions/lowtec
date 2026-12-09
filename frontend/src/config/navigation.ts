@@ -21,6 +21,6 @@ export const NAVIGATION = [
   },
   {
     name: "Comprar",
-    href: "/checkout",
+    href: "/voce-em-100-versoes/checkout",
   },
 ];

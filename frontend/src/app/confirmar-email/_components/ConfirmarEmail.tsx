@@ -239,7 +239,11 @@ export default function ConfirmarEmail({
               : "Sua conta está ativa. Entre para finalizar a compra do seu e-book."}
           </Descricao>
           <div className="mt-8 w-full">
-            <AuthDialog redirecionarPara={ativacao ? "/perfil" : "/checkout"} />
+            <AuthDialog
+              redirecionarPara={
+                ativacao ? "/perfil" : "/voce-em-100-versoes/checkout"
+              }
+            />
           </div>
         </>
       )}
@@ -321,7 +325,7 @@ export default function ConfirmarEmail({
                 link, use o do e-mail mais recente.
               </p>
               <div className="mt-8">
-                <AuthDialog redirecionarPara="/checkout" />
+                <AuthDialog redirecionarPara="/voce-em-100-versoes/checkout" />
               </div>
             </>
           )}

@@ -166,7 +166,7 @@ export default function Solution() {
         </div>
 
         <div className="mt-12 flex flex-col items-center gap-3">
-          <CtaButton href="/checkout">
+          <CtaButton href="/voce-em-100-versoes/checkout">
             Quero o e-book
             <ArrowRight className="transition-transform group-hover:translate-x-1" />
           </CtaButton>

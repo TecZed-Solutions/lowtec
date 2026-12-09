@@ -86,7 +86,7 @@ export default function Testimonials() {
         </div>
 
         <div className="mt-12 flex flex-col items-center gap-3 lg:mt-16">
-          <CtaButton href="/checkout">
+          <CtaButton href="/voce-em-100-versoes/checkout">
             Quero o meu resultado
             <ArrowRight className="transition-transform group-hover:translate-x-1" />
           </CtaButton>

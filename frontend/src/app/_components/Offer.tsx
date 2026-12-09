@@ -4,11 +4,13 @@ import CtaButton from "@/components/CtaButton";
 import EbookCover from "@/components/EbookCover";
 import InViewOnly from "@/components/InViewOnly";
 import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern";
-import { PRODUCT } from "@/config/product";
+import { PRODUCTS } from "@/config/product";
 import { formatarMoeda, formatarValor } from "@/lib/utils";
 
 import { OFFER, TRUST } from "@/constants/offer";
 
+const PRODUCT = PRODUCTS["voce-em-100-versoes"];
+const oferta = OFFER["voce-em-100-versoes"];
 const temDesconto = Number(PRODUCT.discount) > 0;
 
 export default function Offer() {
@@ -47,7 +49,7 @@ export default function Offer() {
               <div className="relative">
                 <EbookCover />
                 <span className="bg-marca font-ui text-fundo absolute -top-4 -right-6 z-10 -skew-x-12 px-3 py-1.5 text-sm font-black">
-                  <span className="inline-block skew-x-12">{OFFER.badge}</span>
+                  <span className="inline-block skew-x-12">{oferta.badge}</span>
                 </span>
               </div>
             </div>
@@ -70,7 +72,7 @@ export default function Offer() {
               </div>
 
               <ul className="flex flex-col gap-3">
-                {OFFER.includes.map((item) => (
+                {oferta.includes.map((item) => (
                   <li
                     key={item}
                     className="text-text1 flex items-start gap-3 text-sm sm:text-base"
@@ -104,7 +106,7 @@ export default function Offer() {
 
               <div className="flex flex-col gap-4">
                 <CtaButton
-                  href={OFFER.checkoutHref}
+                  href={oferta.checkoutHref}
                   className="w-full justify-center px-6 py-5 text-base sm:text-lg"
                 >
                   Quero meu e-book agora

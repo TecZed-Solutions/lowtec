@@ -10,9 +10,10 @@ import CtaButton from "@/components/CtaButton";
 import Header from "@/components/Header";
 import HeroPattern from "@/components/hero/HeroPattern";
 import ProductShowcase from "@/components/hero/ProductShowcase";
-import { PRODUCT } from "@/config/product";
+import { PRODUCTS } from "@/config/product";
 import { formatarMoeda } from "@/lib/utils";
 
+const PRODUCT = PRODUCTS["voce-em-100-versoes"];
 const temDesconto = Number(PRODUCT.discount) > 0;
 
 const items = [
@@ -92,7 +93,7 @@ export default function Hero() {
                   </span>
                 </p>
 
-                <CtaButton href="/checkout">
+                <CtaButton href="/voce-em-100-versoes/checkout">
                   Adquirir agora
                   <ArrowRight className="transition-transform group-hover:translate-x-1" />
                 </CtaButton>
