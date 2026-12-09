@@ -30,6 +30,19 @@ export interface AcessoPedido {
   chave: string;
 }
 
+// Valores já com desconto, como foram cobrados.
+export interface ItemPedido {
+  produtoId: string;
+  nome: string;
+  valor: string;
+}
+
+export interface Pedido {
+  status: StatusPagamento;
+  total: string;
+  itens: ItemPedido[];
+}
+
 export interface RastreioPagamento {
   fbp?: string;
   fbc?: string;

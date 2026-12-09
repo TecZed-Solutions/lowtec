@@ -13,12 +13,14 @@ import type { AcessoPedido } from "@/types/pagamento";
 interface BotaoDownloadProps {
   produtoId: string;
   acesso?: AcessoPedido;
+  rotulo?: string;
   className?: string;
 }
 
 export default function BotaoDownload({
   produtoId,
   acesso,
+  rotulo = "Baixar e-book",
   className,
 }: BotaoDownloadProps) {
   const [baixando, setBaixando] = useState(false);
@@ -45,7 +47,7 @@ export default function BotaoDownload({
   return (
     <div className={cn("grid gap-3", className)}>
       <Button icon={Download} isLoading={baixando} onClick={handleDownload}>
-        Baixar e-book
+        {rotulo}
       </Button>
       {erro && <FormAlert>{erro}</FormAlert>}
     </div>

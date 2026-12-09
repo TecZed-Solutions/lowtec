@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Chivo, Geist } from "next/font/google";
 import "./globals.css";
 import MetaPixel from "@/components/MetaPixel";
+import { PRODUCTS } from "@/config/product";
 import { siteDescription, siteName, siteTitle, siteUrl } from "@/config/site";
 import { UsuarioProvider } from "@/contexts/UsuarioContext";
 import { cn } from "@/lib/utils";
@@ -62,7 +63,9 @@ export default function RootLayout({
       className={cn("h-full", "antialiased", chivo.variable, geist.variable)}
     >
       <body className="flex min-h-full flex-col">
-        <MetaPixel />
+        <MetaPixel
+          landings={Object.values(PRODUCTS).map((produto) => produto.landing)}
+        />
         <UsuarioProvider>{children}</UsuarioProvider>
       </body>
     </html>

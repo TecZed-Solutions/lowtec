@@ -69,10 +69,11 @@ function novoEventId() {
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
+// Eventos únicos valem por sessão: uma nova visita ao site conta de novo.
 function lerEventosUnicos(): Record<string, string> {
   try {
     const eventos = JSON.parse(
-      localStorage.getItem(CHAVE_EVENTOS_UNICOS) ?? "{}",
+      sessionStorage.getItem(CHAVE_EVENTOS_UNICOS) ?? "{}",
     );
     return eventos && typeof eventos === "object" ? eventos : {};
   } catch {
@@ -88,7 +89,7 @@ function reservarEventoUnico(evento: string, eventId: string) {
 
   unicosNaSessao.add(evento);
   try {
-    localStorage.setItem(
+    sessionStorage.setItem(
       CHAVE_EVENTOS_UNICOS,
       JSON.stringify({ ...enviados, [evento]: eventId }),
     );

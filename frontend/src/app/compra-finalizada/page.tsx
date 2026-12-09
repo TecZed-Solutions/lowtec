@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 
 import AuthPageShell from "@/components/auth/AuthPageShell";
 
-import PagamentoSucesso from "./_components/PagamentoSucesso";
+import CompraFinalizada from "./_components/CompraFinalizada";
 
 export const metadata: Metadata = {
-  title: "Pagamento realizado | LowTec",
+  title: "Compra finalizada | LowTec",
   robots: { index: false, follow: false },
 };
 
@@ -31,7 +31,9 @@ function comprovanteSeguro(receiptUrl: unknown) {
   }
 }
 
-export default async function PagamentoSucessoPage({
+// Página de retorno da InfinitePay (INFINITEPAY_REDIRECT_URL), igual para todos
+// os produtos: o que foi comprado vem da API, pelo pagamento.
+export default async function CompraFinalizadaPage({
   searchParams,
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
@@ -40,7 +42,7 @@ export default async function PagamentoSucessoPage({
 
   return (
     <AuthPageShell>
-      <PagamentoSucesso
+      <CompraFinalizada
         pagamentoId={parametro(pagamento, FORMATO_PAGAMENTO)}
         chave={parametro(chave, FORMATO_CHAVE)}
         comprovante={comprovanteSeguro(receipt_url)}

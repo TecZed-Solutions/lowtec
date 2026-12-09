@@ -1,5 +1,6 @@
 import BotaoDownload from "@/components/BotaoDownload";
 import EbookCover from "@/components/EbookCover";
+import { produtoPorId } from "@/config/product";
 import { formatarData } from "@/lib/utils";
 import type { CompraComProduto } from "@/types/compra";
 
@@ -25,41 +26,47 @@ export default function ProductsSection({
       )}
 
       <ul className="mt-5 grid gap-4 empty:hidden">
-        {compras.map(({ id, createdAt, produto }) => (
-          <li
-            key={id}
-            className="bg-cartao grid overflow-hidden rounded-xl ring-1 ring-white/10 sm:grid-cols-[18rem_minmax(0,1fr)]"
-          >
-            <div className="bg-fundo2 relative isolate flex items-center justify-center overflow-hidden px-6 pt-12 pb-16">
-              <div
-                aria-hidden="true"
-                className="bg-marca/25 absolute top-1/2 left-1/2 -z-10 size-56 -translate-1/2 rounded-full blur-[80px]"
-              />
-              <EbookCover />
-            </div>
+        {compras.map(({ id, createdAt, produto }) => {
+          // Capa e descrição vêm do config. Um produto que ainda não está lá
+          // aparece com a capa genérica e sem descrição.
+          const doConfig = produtoPorId(produto.id);
 
-            <div className="flex flex-col justify-center gap-6 p-6 sm:p-8">
-              <div>
-                <h3 className="font-display text-text1 text-3xl leading-none font-black tracking-tight italic">
-                  {produto.name}
-                </h3>
-                {/* O model Produto não tem descrição; fixa, como a capa */}
-                <p className="text-text2 mt-3 leading-relaxed">
-                  100 prompts organizados por categoria para transformar você em
-                  100 versões diferentes.
-                </p>
-                <p className="text-text3 mt-3 text-sm">
-                  Comprado em {formatarData(createdAt)}
-                </p>
+          return (
+            <li
+              key={id}
+              className="bg-cartao grid overflow-hidden rounded-xl ring-1 ring-white/10 sm:grid-cols-[18rem_minmax(0,1fr)]"
+            >
+              <div className="bg-fundo2 relative isolate flex items-center justify-center overflow-hidden px-6 pt-12 pb-16">
+                <div
+                  aria-hidden="true"
+                  className="bg-marca/25 absolute top-1/2 left-1/2 -z-10 size-56 -translate-1/2 rounded-full blur-[80px]"
+                />
+                <EbookCover titulo={produto.name} capa={doConfig?.capa} />
               </div>
 
-              <BotaoDownload
-                produtoId={produto.id}
-                className="justify-items-start"
-              />
-            </div>
-          </li>
-        ))}
+              <div className="flex flex-col justify-center gap-6 p-6 sm:p-8">
+                <div>
+                  <h3 className="font-display text-text1 text-3xl leading-none font-black tracking-tight italic">
+                    {produto.name}
+                  </h3>
+                  {doConfig?.descricao && (
+                    <p className="text-text2 mt-3 leading-relaxed">
+                      {doConfig.descricao}
+                    </p>
+                  )}
+                  <p className="text-text3 mt-3 text-sm">
+                    Comprado em {formatarData(createdAt)}
+                  </p>
+                </div>
+
+                <BotaoDownload
+                  produtoId={produto.id}
+                  className="justify-items-start"
+                />
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

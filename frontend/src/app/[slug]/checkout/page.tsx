@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Check, LockKeyhole } from "lucide-react";
 
 import "@/app/meu-ensaio-de-natal/tema.css";
+import LembrarProduto from "@/components/LembrarProduto";
 import { PRODUCTS } from "@/config/product";
 import { TRUST } from "@/constants/offer";
 import { cn, formatarMoeda } from "@/lib/utils";
@@ -45,6 +46,8 @@ export default async function CheckoutPage({
         produto.tema,
       )}
     >
+      <LembrarProduto slug={slug} />
+
       <div
         aria-hidden="true"
         className="bg-marca/10 absolute -top-40 left-1/2 -z-10 size-120 -translate-x-1/2 rounded-full blur-[120px]"

@@ -9,6 +9,8 @@ interface ProdutoLoja extends Produto {
   landing: string;
   tema?: string;
   capa?: StaticImageData;
+  // O model Produto não tem descrição: o texto da Área do Usuário fica aqui.
+  descricao?: string;
   inclusos?: readonly string[];
 }
 
@@ -20,6 +22,8 @@ export const PRODUCTS: Record<string, ProdutoLoja> = {
     discount: "22.00",
     landing: "/",
     capa: capaVoceEm100Versoes,
+    descricao:
+      "100 prompts organizados por categoria para transformar você em 100 versões diferentes.",
     inclusos: OFFER["voce-em-100-versoes"].includes,
   },
   "meu-ensaio-de-natal": {
@@ -29,7 +33,19 @@ export const PRODUCTS: Record<string, ProdutoLoja> = {
     discount: "15.60",
     landing: "/meu-ensaio-de-natal",
     capa: capaMeuEnsaioDeNatal,
+    descricao:
+      "Prompts prontos para transformar uma foto sua em um ensaio de Natal com cara de estúdio, preservando o seu rosto.",
     inclusos: OFFER["meu-ensaio-de-natal"].includes,
     tema: "tema-natal",
   },
 };
+
+// Produto do config pelo id do banco, para capa e links. Um produto que existe
+// no banco mas ainda não está aqui devolve undefined e usa o visual genérico.
+export function produtoPorId(id: string) {
+  const encontrado = Object.entries(PRODUCTS).find(
+    ([, produto]) => produto.id === id,
+  );
+
+  return encontrado && { slug: encontrado[0], ...encontrado[1] };
+}

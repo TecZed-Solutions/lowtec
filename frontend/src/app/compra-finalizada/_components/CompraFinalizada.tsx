@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowRight,
+  BookOpen,
   CircleAlert,
   CircleCheck,
   Clock,
@@ -18,14 +19,12 @@ import {
 import BotaoDownload from "@/components/BotaoDownload";
 import Button from "@/components/Button";
 import CtaButton from "@/components/CtaButton";
-import { PRODUCTS } from "@/config/product";
+import { produtoPorId } from "@/config/product";
 import { UsuarioContext } from "@/contexts/UsuarioContext";
 import { useAuth } from "@/hooks/useAuth";
 import { formatarMoeda } from "@/lib/utils";
 import { pagamentoService } from "@/services/pagamento.service";
-import capaEbook from "@public/Capa_Voce_Em_Cem_Versoes.png";
-
-const PRODUCT = PRODUCTS["voce-em-100-versoes"];
+import type { ItemPedido } from "@/types/pagamento";
 
 type Status =
   "verificando" | "confirmado" | "pendente" | "encerrado" | "invalido";
@@ -33,6 +32,7 @@ type Status =
 const MAX_TENTATIVAS = 10;
 const INTERVALO_MS = 3000;
 const PREFIXO_CHAVE = "lowtec:pedido:";
+const STATUS_ENCERRADOS = ["FAILED", "CANCELLED", "REFUNDED"];
 
 function lerChaveSalva(pagamentoId: string | null) {
   if (!pagamentoId || typeof window === "undefined") return null;
@@ -62,36 +62,68 @@ function Descricao({ children }: { children: ReactNode }) {
   return <p className="text-text2 mt-3 text-sm">{children}</p>;
 }
 
+// Capa do config quando o produto está lá; senão, um ícone genérico. Assim um
+// produto novo no banco já aparece aqui antes de ganhar capa no config.
+function CapaProduto({ produtoId }: { produtoId: string }) {
+  const capa = produtoPorId(produtoId)?.capa;
+
+  if (!capa) {
+    return (
+      <span
+        aria-hidden="true"
+        className="bg-cartao text-marca flex h-16 w-12 shrink-0 items-center justify-center rounded-r-sm ring-1 ring-white/10"
+      >
+        <BookOpen className="size-5" />
+      </span>
+    );
+  }
+
+  return (
+    <Image
+      src={capa}
+      alt=""
+      sizes="3rem"
+      className="h-auto w-12 shrink-0 rounded-r-sm ring-1 ring-white/10"
+    />
+  );
+}
+
 function ResumoPedido({
+  itens,
+  total,
   pedido,
   comprovante,
 }: {
-  pedido: string | null;
+  itens: ItemPedido[];
+  total: string;
+  pedido: string;
   comprovante: string | null;
 }) {
   return (
-    <div className="bg-fundo2 mt-8 flex w-full items-center gap-4 rounded-lg p-4 text-left ring-1 ring-white/10">
-      <Image
-        src={capaEbook}
-        alt=""
-        width={1055}
-        height={1491}
-        sizes="3rem"
-        className="h-auto w-12 shrink-0 rounded-r-sm ring-1 ring-white/10"
-      />
+    <div className="bg-fundo2 mt-8 grid w-full gap-4 rounded-lg p-4 text-left ring-1 ring-white/10">
+      <ul className="grid gap-4">
+        {itens.map((item) => (
+          <li key={item.produtoId} className="flex items-center gap-4">
+            <CapaProduto produtoId={item.produtoId} />
+            <div className="min-w-0 flex-1">
+              <p className="text-text1 font-semibold">{item.nome}</p>
+              <p className="text-text3 mt-0.5 text-xs">
+                {formatarMoeda(item.valor)}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ul>
 
-      <div className="min-w-0 flex-1">
-        <p className="text-text1 font-semibold">{PRODUCT.name}</p>
-        <p className="text-text3 mt-0.5 text-xs">
-          {pedido ? `Pedido #${pedido} · ` : ""}
-          {formatarMoeda(PRODUCT.valor, PRODUCT.discount)}
-        </p>
+      <div className="text-text3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 pt-3 text-xs">
+        <span>Pedido #{pedido}</span>
+        {itens.length > 1 && <span>Total {formatarMoeda(total)}</span>}
         {comprovante && (
           <a
             href={comprovante}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-ui text-marca mt-1.5 inline-flex items-center gap-1 text-xs font-bold underline-offset-4 hover:underline"
+            className="font-ui text-marca inline-flex items-center gap-1 font-bold underline-offset-4 hover:underline"
           >
             Ver comprovante
             <ExternalLink className="size-3" aria-hidden="true" />
@@ -136,7 +168,10 @@ function AvisoEmail() {
   );
 }
 
-export default function PagamentoSucesso({
+// Tela de retorno da InfinitePay, igual para todos os produtos. Consulta o
+// pedido na API até o webhook confirmar o pagamento e só então libera o
+// download de cada produto comprado.
+export default function CompraFinalizada({
   pagamentoId,
   chave: chaveUrl,
   comprovante,
@@ -150,6 +185,10 @@ export default function PagamentoSucesso({
   const [status, setStatus] = useState<Status>(
     pagamentoId ? "verificando" : "invalido",
   );
+  const [pedido, setPedido] = useState<{
+    itens: ItemPedido[];
+    total: string;
+  } | null>(null);
   const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
@@ -174,25 +213,30 @@ export default function PagamentoSucesso({
           return;
         }
 
-        const resultado = await pagamentoService.consultarStatusPagamento({
+        const resultado = await pagamentoService.consultarPedido({
           pagamentoId,
           chave,
         });
         if (!ativo) return;
 
-        if (typeof resultado !== "string") {
-          if (resultado.message) {
-            setStatus("invalido");
+        if ("status" in resultado) {
+          setPedido({ itens: resultado.itens, total: resultado.total });
+
+          if (resultado.status === "PAID") {
+            setStatus("confirmado");
             return;
           }
-        } else if (resultado === "PAID") {
-          setStatus("confirmado");
-          return;
-        } else if (["FAILED", "CANCELLED", "REFUNDED"].includes(resultado)) {
-          setStatus("encerrado");
+
+          if (STATUS_ENCERRADOS.includes(resultado.status)) {
+            setStatus("encerrado");
+            return;
+          }
+        } else if (resultado.codigo === "LINK_INVALIDO") {
+          setStatus("invalido");
           return;
         }
 
+        // Ainda pendente, ou um erro passageiro (rede, servidor): tenta de novo.
         if (tentativa + 1 >= MAX_TENTATIVAS) {
           setStatus("pendente");
         } else {
@@ -213,12 +257,24 @@ export default function PagamentoSucesso({
     setStatus("verificando");
   };
 
-  const resumo = (
-    <ResumoPedido
-      pedido={pagamentoId?.slice(0, 8).toUpperCase() ?? null}
-      comprovante={comprovante}
-    />
-  );
+  const variosItens = (pedido?.itens.length ?? 0) > 1;
+
+  // Nova tentativa no checkout do produto comprado; fora do config, a home.
+  const produtoDoPedido =
+    pedido?.itens[0] && produtoPorId(pedido.itens[0].produtoId);
+  const linkNovaCompra = produtoDoPedido
+    ? `/${produtoDoPedido.slug}/checkout`
+    : "/";
+
+  const resumo =
+    pedido && pagamentoId ? (
+      <ResumoPedido
+        itens={pedido.itens}
+        total={pedido.total}
+        pedido={pagamentoId.slice(0, 8).toUpperCase()}
+        comprovante={comprovante}
+      />
+    ) : null;
 
   const acessoPosterior = carregando ? null : usuario ? (
     <LinkPerfil />
@@ -282,7 +338,7 @@ export default function PagamentoSucesso({
         </Descricao>
         {resumo}
         <CtaButton
-          href="/voce-em-100-versoes/checkout"
+          href={linkNovaCompra}
           className="mt-8 w-full justify-center py-3.5"
         >
           Tentar novamente
@@ -336,15 +392,23 @@ export default function PagamentoSucesso({
           confirmado!
         </span>
       </Titulo>
-      <Descricao>Seu e-book já está liberado. Baixe agora mesmo.</Descricao>
+      <Descricao>
+        {variosItens
+          ? "Seus e-books já estão liberados. Baixe agora mesmo."
+          : "Seu e-book já está liberado. Baixe agora mesmo."}
+      </Descricao>
       {resumo}
       <div className="mt-8 grid w-full gap-3">
-        {pagamentoId && chave && (
-          <BotaoDownload
-            produtoId={PRODUCT.id}
-            acesso={{ pagamentoId, chave }}
-          />
-        )}
+        {pagamentoId &&
+          chave &&
+          pedido?.itens.map((item) => (
+            <BotaoDownload
+              key={item.produtoId}
+              produtoId={item.produtoId}
+              acesso={{ pagamentoId, chave }}
+              rotulo={variosItens ? `Baixar ${item.nome}` : undefined}
+            />
+          ))}
         {acessoPosterior}
       </div>
     </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import Footer from "@/components/Footer";
+import LembrarProduto from "@/components/LembrarProduto";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
 import Faq from "./_components/Faq";
 import Hero from "./_components/Hero";
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <>
+      <LembrarProduto slug="voce-em-100-versoes" />
       <ScrollProgress className="bg-marca" />
       <main>
         <Hero />

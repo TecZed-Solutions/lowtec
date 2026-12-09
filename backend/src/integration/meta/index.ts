@@ -202,7 +202,7 @@ export async function montarCompraMeta(
     nome: "Purchase",
     id: pagamento.gatewayId,
     momento: pagamento.paidAt ?? undefined,
-    pagina: "/checkout/sucesso",
+    pagina: "/compra-finalizada",
     usuario,
     rastreio: lerRastreio(pagamento.metadata),
     dados: {

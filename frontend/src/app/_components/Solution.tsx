@@ -6,8 +6,11 @@ import EbookCover from "@/components/EbookCover";
 import InViewOnly from "@/components/InViewOnly";
 import { LightRays } from "@/components/ui/light-rays";
 import { NumberTicker } from "@/components/ui/number-ticker";
+import { PRODUCTS } from "@/config/product";
 
 import { CATEGORIES, STEPS, TOOLS } from "@/constants/solution";
+
+const PRODUCT = PRODUCTS["voce-em-100-versoes"];
 
 function CardHeader({
   icon: Icon,
@@ -73,7 +76,7 @@ export default function Solution() {
               className="bg-marca/20 absolute top-8 left-1/2 -z-10 size-64 -translate-x-1/2 rounded-full blur-[80px]"
             />
 
-            <EbookCover />
+            <EbookCover titulo={PRODUCT.name} capa={PRODUCT.capa} />
 
             <div className="text-center">
               <p className="font-display text-marca text-6xl leading-none font-black tracking-tight italic">

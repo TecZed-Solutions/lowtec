@@ -260,8 +260,18 @@ export class PagamentoController {
         });
       }
 
+      const compras = await compraService.getComprasByPagamentoId(pagamento.id);
+
+      // Só o que a página de compra finalizada mostra. O arquivo do produto
+      // (downloadUrl) continua saindo apenas pela rota de download.
       return res.status(200).json({
         status: pagamento.status,
+        total: pagamento.value.minus(pagamento.discount).toFixed(2),
+        itens: compras.map((compra) => ({
+          produtoId: compra.produtoId,
+          nome: compra.produto.name,
+          valor: compra.valor.minus(compra.discount).toFixed(2),
+        })),
       });
     } catch (error) {
       console.error("Erro ao consultar status do pedido:", error);

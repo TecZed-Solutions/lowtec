@@ -9,8 +9,8 @@ export default function robots(): MetadataRoute.Robots {
       disallow: [
         "/api/",
         "/perfil",
-        "/checkout",
         "/*/checkout",
+        "/compra-finalizada",
         "/entrar",
         "/confirmar-email",
         "/recuperar-senha",

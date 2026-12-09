@@ -47,7 +47,7 @@ export default function Offer() {
               />
 
               <div className="relative">
-                <EbookCover />
+                <EbookCover titulo={PRODUCT.name} capa={PRODUCT.capa} />
                 <span className="bg-marca font-ui text-fundo absolute -top-4 -right-6 z-10 -skew-x-12 px-3 py-1.5 text-sm font-black">
                   <span className="inline-block skew-x-12">{oferta.badge}</span>
                 </span>

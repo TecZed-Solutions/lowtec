@@ -3,8 +3,8 @@ import {
   AcessoPedido,
   DadosComprador,
   PagamentoComCompras,
+  Pedido,
   RastreioPagamento,
-  StatusPagamento,
 } from "@/types/pagamento";
 
 export class PagamentoService {
@@ -59,10 +59,10 @@ export class PagamentoService {
     }
   }
 
-  async consultarStatusPagamento({
+  async consultarPedido({
     pagamentoId,
     chave,
-  }: AcessoPedido): Promise<StatusPagamento | ApiError> {
+  }: AcessoPedido): Promise<Pedido | ApiError> {
     try {
       const response = await fetch(
         `${this.baseUrl}/pagamento/${encodeURIComponent(pagamentoId)}/status`,
@@ -75,13 +75,20 @@ export class PagamentoService {
 
       const data = await response.json();
 
+      // 404: pedido inexistente ou chave inválida/vencida. Os demais erros
+      // (rede, servidor, limite) são passageiros e não invalidam o link.
       if (!response.ok) {
         return {
           message: data?.message || "Erro ao consultar o pedido.",
+          ...(response.status === 404 && { codigo: "LINK_INVALIDO" as const }),
         };
       }
 
-      return data.status;
+      return {
+        status: data.status,
+        total: data.total,
+        itens: Array.isArray(data.itens) ? data.itens : [],
+      };
     } catch (error) {
       console.error("Erro inesperado ao consultar o pedido:", error);
       return { message: "Não foi possível conectar ao servidor." };

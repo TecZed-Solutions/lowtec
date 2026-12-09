@@ -16,6 +16,7 @@ import AuthDialog from "@/components/auth/AuthDialog";
 import Button from "@/components/Button";
 import FormAlert from "@/components/FormAlert";
 import Input from "@/components/Input";
+import { useCheckoutRecente } from "@/hooks/useCheckoutRecente";
 import { MENSAGEM_SENHA, senhaValida } from "@/lib/utils";
 import { usuarioService } from "@/services/usuario.service";
 import type { ApiError } from "@/types/error";
@@ -75,6 +76,7 @@ export default function ConfirmarEmail({
   });
   const [erroFormulario, setErroFormulario] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  const checkout = useCheckoutRecente();
 
   const confirmacaoEnviada = useRef(false);
 
@@ -239,11 +241,7 @@ export default function ConfirmarEmail({
               : "Sua conta está ativa. Entre para finalizar a compra do seu e-book."}
           </Descricao>
           <div className="mt-8 w-full">
-            <AuthDialog
-              redirecionarPara={
-                ativacao ? "/perfil" : "/voce-em-100-versoes/checkout"
-              }
-            />
+            <AuthDialog redirecionarPara={ativacao ? "/perfil" : checkout} />
           </div>
         </>
       )}
@@ -325,7 +323,7 @@ export default function ConfirmarEmail({
                 link, use o do e-mail mais recente.
               </p>
               <div className="mt-8">
-                <AuthDialog redirecionarPara="/voce-em-100-versoes/checkout" />
+                <AuthDialog redirecionarPara={checkout} />
               </div>
             </>
           )}

@@ -1,12 +1,17 @@
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
+import { BookOpen } from "lucide-react";
 
-import capaEbook from "@public/Capa_Voce_Em_Cem_Versoes.png";
+interface EbookCoverProps {
+  titulo: string;
+  // Sem capa (produto que ainda não está no config): mostra o título na capa.
+  capa?: StaticImageData;
+}
 
-export default function EbookCover() {
+export default function EbookCover({ titulo, capa }: EbookCoverProps) {
   return (
     <div
       role="img"
-      aria-label="Capa do e-book Você em 100 versões: 100 prompts para geração de fotos com I.A."
+      aria-label={`Capa do e-book ${titulo}`}
       className="group relative select-none perspective-distant"
     >
       {/* Sombra no chão */}
@@ -15,15 +20,18 @@ export default function EbookCover() {
         className="absolute -bottom-8 left-1/2 h-8 w-4/5 -translate-x-1/2 rounded-[50%] bg-black/70 blur-xl"
       />
 
-      {/* Proporção da arte da capa (1055×1491) */}
-      <div className="relative aspect-1055/1491 w-56 transform-[rotateY(24deg)] transition-transform duration-700 ease-out transform-3d group-hover:transform-[rotateY(8deg)] motion-reduce:transition-none sm:w-60">
+      {/* Proporção da arte da capa; sem capa, a do "Você em 100 versões" (1055×1491) */}
+      <div
+        style={capa && { aspectRatio: `${capa.width} / ${capa.height}` }}
+        className="relative aspect-1055/1491 w-56 transform-[rotateY(24deg)] transition-transform duration-700 ease-out transform-3d group-hover:transform-[rotateY(8deg)] motion-reduce:transition-none sm:w-60"
+      >
         {/* Lombada */}
         <div
           aria-hidden="true"
           className="from-marca1 to-fundo2 absolute inset-y-0 -left-3 flex w-6 transform-[rotateY(-90deg)] items-center justify-center bg-linear-to-b"
         >
           <span className="font-ui text-text1/80 text-[0.55rem] font-bold tracking-[0.3em] uppercase [writing-mode:vertical-rl]">
-            Você em 100 versões
+            {titulo}
           </span>
         </div>
 
@@ -41,13 +49,25 @@ export default function EbookCover() {
 
         {/* Capa */}
         <div className="bg-fundo2 absolute inset-0 transform-[translateZ(0.75rem)] overflow-hidden rounded-r-md shadow-[20px_30px_60px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10">
-          <Image
-            src={capaEbook}
-            alt=""
-            fill
-            sizes="(min-width: 640px) 15rem, 14rem"
-            className="object-cover"
-          />
+          {capa ? (
+            <Image
+              src={capa}
+              alt=""
+              fill
+              sizes="(min-width: 640px) 15rem, 14rem"
+              className="object-cover"
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center"
+            >
+              <BookOpen className="text-marca size-10" />
+              <span className="font-display text-text1 text-2xl leading-tight font-black tracking-tight italic">
+                {titulo}
+              </span>
+            </div>
+          )}
 
           {/* Vinco da lombada */}
           <div
