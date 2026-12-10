@@ -7,6 +7,6 @@ export const EMPRESA = {
   email: "teczedsolutions@gmail.com",
 } as const;
 
-export const LEGAL_ATUALIZADO_EM = "19 de novembro de 2026";
+export const LEGAL_ATUALIZADO_EM = "9 de dezembro de 2026";
 
 export const LEGAL_ROTA = "/termos-e-privacidade";

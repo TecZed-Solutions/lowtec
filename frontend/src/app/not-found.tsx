@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -5,6 +6,10 @@ import { ArrowRight } from "lucide-react";
 import CtaButton from "@/components/CtaButton";
 import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern";
 import logoSubmark from "@public/logo_submark.svg";
+
+export const metadata: Metadata = {
+  title: "Página não encontrada | LowTec",
+};
 
 export default function NotFound() {
   return (
@@ -29,7 +34,12 @@ export default function NotFound() {
           aria-label="LowTec, página inicial"
           className="mx-auto block w-fit sm:mx-0"
         >
-          <Image src={logoSubmark} alt="" priority className="h-12 w-auto" />
+          <Image
+            src={logoSubmark}
+            alt=""
+            loading="eager"
+            className="h-12 w-auto"
+          />
         </Link>
       </header>
 
@@ -39,7 +49,7 @@ export default function NotFound() {
         </p>
 
         <h1 className="font-display text-text1 text-[clamp(2rem,4.5vw,3.25rem)] leading-none font-black tracking-tight italic">
-          Essa versão{" "}
+          Essa página{" "}
           <span className="from-marca to-text1 bg-linear-to-r bg-clip-text pr-2 text-transparent">
             não existe.
           </span>
@@ -47,7 +57,7 @@ export default function NotFound() {
 
         <p className="text-text2 text-lg leading-relaxed text-balance">
           O endereço pode estar errado ou a página mudou de lugar. Volte para o
-          início e conheça as 100 versões que você pode criar.
+          início e conheça os e-books da LowTec.
         </p>
 
         <CtaButton href="/" className="mt-2">

@@ -3,17 +3,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Check, LockKeyhole } from "lucide-react";
 
-import "@/app/meu-ensaio-de-natal/tema.css";
 import LembrarProduto from "@/components/LembrarProduto";
 import { PRODUCTS } from "@/config/product";
 import { TRUST } from "@/constants/offer";
 import { cn, formatarMoeda } from "@/lib/utils";
-import logoSubmark from "@public/logo_submark.svg";
 
 import FinalizarCompra from "./_components/FinalizarCompra";
 
 export const metadata: Metadata = {
-  title: "Checkout | LowTec",
+  title: "Checkout",
   robots: { index: false, follow: false },
 };
 
@@ -54,13 +52,11 @@ export default async function CheckoutPage({
       />
 
       <header className="mx-auto flex max-w-5xl items-center justify-between px-6 pt-8">
-        <Link href="/" aria-label="Lowtec, página inicial" className="w-fit">
+        <Link href="/" aria-label="LowTec, página inicial" className="w-fit">
           <Image
-            src={logoSubmark}
+            src={produto.logo}
             alt=""
-            width={448}
-            height={337}
-            priority
+            loading="eager"
             className="h-12 w-auto"
           />
         </Link>

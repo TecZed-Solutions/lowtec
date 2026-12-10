@@ -228,7 +228,7 @@ export const POLITICA_DE_PRIVACIDADE: readonly Clausula[] = [
             de senha;
           </li>
           <li>
-            download do e-book por link temporário, liberado só para quem
+            download dos produtos por link temporário, liberado só para quem
             comprou;
           </li>
           <li>

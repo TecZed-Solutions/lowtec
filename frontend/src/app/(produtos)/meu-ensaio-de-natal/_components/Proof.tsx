@@ -7,15 +7,15 @@ import {
   Terminal,
   TypingAnimation,
 } from "@/components/ui/terminal";
-import proofAfter from "@public/proof/after.png";
-import proofBefore from "@public/proof/before.png";
+import proofAfter from "@public/meu-ensaio-de-natal/proof/after.png";
+import proofBefore from "@public/meu-ensaio-de-natal/proof/before.png";
 
 const EXAMPLE = {
   before: proofBefore,
   after: proofAfter,
   fileName: "foto-original.png",
   prompt:
-    "Retrato de inverno em formato horizontal, com a pessoa sentada numa pedra coberta de neve, no alto da montanha, ao lado de uma prancha de snowboard fincada na neve. Ela veste roupa de esqui toda preta e óculos escuros esportivos, com uma postura tranquila. À direita, pinheiros cobertos de gelo descem pelas encostas, sob um céu azul intenso e sem nuvens.",
+    "Retrato de Natal em formato horizontal, com a pessoa sentada em uma poltrona de veludo vermelho ao lado de uma árvore de Natal iluminada. Ela veste um suéter de tricô e segura uma caneca fumegante, com um sorriso tranquilo. Ao fundo, a lareira acesa e as luzes do pisca-pisca desfocadas deixam a cena quente e aconchegante.",
 } as const;
 
 const ESCALA_COVER_MOBILE =
@@ -36,7 +36,7 @@ export default function Proof() {
     >
       <div
         aria-hidden="true"
-        className="text-marca/30 pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_1px_1px,currentColor_0.7px,transparent_1.7px)] bg-size-[24px_24px] mask-[radial-gradient(ellipse_at_center,#000_30%,transparent_80%)]"
+        className="text-marca/30 pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_1px_1px,currentColor_0.7px,transparent_1.7px)] mask-[radial-gradient(ellipse_at_center,#000_30%,transparent_80%)] bg-size-[24px_24px]"
       />
 
       <div className="mx-auto max-w-7xl px-6 py-20">
@@ -47,7 +47,7 @@ export default function Proof() {
           >
             A mesma foto, agora com{" "}
             <span className="from-marca to-text1 bg-linear-to-r bg-clip-text pr-2 text-transparent">
-              cara de estúdio.
+              clima de Natal.
             </span>
           </h2>
 
@@ -65,7 +65,6 @@ export default function Proof() {
 
           <figure>
             <div className="relative">
-              {/* Moldura deslocada para dar profundidade */}
               <div
                 aria-hidden="true"
                 className="border-marca/40 absolute inset-0 -z-10 -translate-x-3 -translate-y-3 rounded-lg border border-dashed"
@@ -89,7 +88,6 @@ export default function Proof() {
             </figcaption>
           </figure>
 
-          {/* No desktop o terminal sobrepõe o canto inferior direito da imagem */}
           <div
             className="relative z-20 mx-auto mt-8 w-full max-w-xl select-none lg:absolute lg:-right-24 lg:-bottom-24 lg:mt-0 lg:w-md xl:w-lg"
             role="group"
@@ -104,7 +102,6 @@ export default function Proof() {
                 ✔ Foto anexada.
               </AnimatedSpan>
 
-              {/* Cópia invisível reserva a altura final e evita salto durante a digitação */}
               <div className="grid">
                 <span
                   aria-hidden="true"
@@ -121,14 +118,14 @@ export default function Proof() {
               </div>
 
               <AnimatedSpan className="text-marca">
-                ✔ Capa de estúdio gerada.
+                ✔ Ensaio de Natal gerado.
               </AnimatedSpan>
             </Terminal>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col items-center gap-3 lg:mt-28">
-          <CtaButton href="/voce-em-100-versoes/checkout">
+          <CtaButton href="/meu-ensaio-de-natal/checkout">
             Quero esse resultado
             <ArrowRight className="transition-transform group-hover:translate-x-1" />
           </CtaButton>

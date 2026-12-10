@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Chivo, Geist } from "next/font/google";
 import "./globals.css";
+import "@/app/(produtos)/meu-ensaio-de-natal/tema.css";
 import MetaPixel from "@/components/MetaPixel";
 import { PRODUCTS } from "@/config/product";
 import { siteDescription, siteName, siteTitle, siteUrl } from "@/config/site";
@@ -17,7 +18,7 @@ const chivo = Chivo({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: `${siteName} | ${siteTitle}`,
+  title: siteTitle,
   description: siteDescription,
   applicationName: siteName,
   openGraph: {

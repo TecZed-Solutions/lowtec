@@ -3,12 +3,19 @@ import Link from "next/link";
 import { ArrowUp } from "lucide-react";
 
 import { LEGAL_ROTA } from "@/config/legal";
-import { NAVIGATION } from "@/config/navigation";
 import logoSubmark from "@public/logo_submark.svg";
 import logoTeczed from "@public/teczed_logo.svg";
 import { CONTACTS } from "@/config/contacts";
 
-export default function Footer() {
+interface FooterProps {
+  links: readonly { name: string; href: string }[];
+  descricao?: string;
+}
+
+export default function Footer({
+  links,
+  descricao = "Prompts prontos para transformar a sua foto em um retrato profissional com IA.",
+}: FooterProps) {
   return (
     <footer className="bg-fundo2 border-marca/15 border-t border-dashed">
       <div className="mx-auto max-w-7xl px-6 py-14">
@@ -27,15 +34,12 @@ export default function Footer() {
                 className="h-12 w-auto"
               />
             </Link>
-            <p className="text-text3 text-sm leading-relaxed">
-              Prompts prontos para transformar a sua foto em um retrato
-              profissional com IA.
-            </p>
+            <p className="text-text3 text-sm leading-relaxed">{descricao}</p>
           </div>
 
           <nav aria-label="Rodapé">
-            <ul className="grid grid-cols-2 gap-x-12 gap-y-3 text-sm sm:grid-cols-3">
-              {NAVIGATION.map((link) => (
+            <ul className="grid grid-cols-2 gap-x-12 gap-y-3 text-sm">
+              {links.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}

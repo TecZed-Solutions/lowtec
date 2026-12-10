@@ -10,19 +10,24 @@ import { UsuarioContext } from "@/contexts/UsuarioContext";
 import { useAuth } from "@/hooks/useAuth";
 import { iniciais } from "@/lib/utils";
 import logoSubmark from "@public/logo_submark.svg";
+import type { ProdutoLoja } from "@/types/produto";
 
-export default function Header() {
+export default function Header({ produto }: { produto?: ProdutoLoja }) {
   const { usuario } = useAuth(UsuarioContext);
+
+  const marca = produto ?? { name: "LowTec", landing: "/", logo: logoSubmark };
 
   return (
     <header className="motion-safe:animate-fade-in-down mb-12 flex items-center justify-between">
-      <Link href="/" aria-label="Lowtec, página inicial" className="w-fit">
+      <Link
+        href={marca.landing}
+        aria-label={`${marca.name}, página inicial`}
+        className="w-fit"
+      >
         <Image
-          src={logoSubmark}
+          src={marca.logo}
           alt=""
-          width={448}
-          height={337}
-          priority
+          loading="eager"
           className="h-14 w-auto"
         />
       </Link>
@@ -43,7 +48,7 @@ export default function Header() {
             href="/perfil"
             className="group flex items-center gap-3 sm:gap-4"
           >
-            <span className="bg-marca font-ui text-fundo group-hover:bg-marca/85 inline-flex -skew-x-12 items-center px-5 py-3 text-sm font-extrabold shadow-[0_10px_40px_-10px_rgba(73,229,16,0.6)] transition-colors sm:px-8 sm:py-4 sm:text-base">
+            <span className="bg-marca font-ui text-fundo group-hover:bg-marca/85 inline-flex -skew-x-12 items-center px-5 py-3 text-sm font-extrabold shadow-[0_10px_40px_-10px_color-mix(in_oklab,var(--marca)_60%,transparent)] transition-colors sm:px-8 sm:py-4 sm:text-base">
               <span className="inline-flex skew-x-12 items-center gap-2">
                 <LayoutDashboard
                   className="hidden size-4.5 sm:block"

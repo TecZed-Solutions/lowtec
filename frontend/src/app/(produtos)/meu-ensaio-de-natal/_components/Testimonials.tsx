@@ -4,8 +4,42 @@ import CtaButton from "@/components/CtaButton";
 import PrintCard from "@/components/testimonials/PrintCard";
 import TestimonialCard from "@/components/testimonials/TestimonialCard";
 import { Marquee } from "@/components/ui/marquee";
+import resultsAfter from "@public/voce-em-100-versoes/results/after.png";
+import resultsBefore from "@public/voce-em-100-versoes/results/before.jpg";
 
-import { BEFORE_AFTER, TESTIMONIALS } from "@/constants/testimonials";
+const TESTIMONIALS = [
+  {
+    name: "Mariana S.",
+    text: "Sempre quis fazer um ensaio de Natal, mas achava muito caro contratar um fotógrafo. Com os prompts, consegui criar fotos lindas em casa e fiquei encantada com o resultado!",
+  },
+  {
+    name: "Rafael M.",
+    text: "Achei que seria complicado usar IA, mas foi muito mais fácil do que imaginava. Só precisei enviar minha foto, copiar o prompt e pronto! Parecia um ensaio profissional.",
+  },
+  {
+    name: "Fernanda C.",
+    text: "Fiz meu ensaio de Natal com meu marido e amamos o resultado! As fotos ficaram super-realistas, com decoração natalina e aquele clima aconchegante de Natal.",
+  },
+  {
+    name: "Patrícia A.",
+    text: "O que mais gostei foi poder criar várias fotos sem sair de casa. Fiz versões diferentes para guardar de recordação e compartilhar com a família. Valeu muito a pena!",
+  },
+] as const;
+
+const BEFORE_AFTER = [
+  {
+    src: resultsBefore,
+    alt: "Foto original: selfie simples, de frente, tirada em casa",
+    badge: "Antes",
+    highlight: false,
+  },
+  {
+    src: resultsAfter,
+    alt: "Resultado: a mesma pessoa como sobrevivente em uma cena de terror em preto e branco, diante de uma janela de vidro fosco marcada por mãos",
+    badge: "Depois",
+    highlight: true,
+  },
+] as const;
 
 const PRINT_TILT = ["-rotate-3 lg:translate-y-6", "rotate-3 -ml-6"] as const;
 
@@ -22,15 +56,15 @@ export default function Testimonials() {
             id="testimonials-title"
             className="font-display text-text1 text-[clamp(2rem,4.5vw,3.25rem)] leading-none font-black tracking-tight text-balance italic"
           >
-            Resultados reais de{" "}
+            O mesmo método que já funciona{" "}
             <span className="from-marca to-text1 bg-linear-to-r bg-clip-text pr-2 text-transparent">
-              quem já comprou.
+              para os clientes da LowTec.
             </span>
           </h2>
 
           <p className="text-text2 text-lg leading-relaxed text-balance">
-            Fotos e comentários enviados por clientes que já estão usando os
-            prompts do e-book.
+            Fotos e comentários de quem já usa o Meu Ensaio de Natal, feito com
+            os mesmos prompts prontos do e-book.
           </p>
         </div>
 
@@ -86,7 +120,7 @@ export default function Testimonials() {
         </div>
 
         <div className="mt-12 flex flex-col items-center gap-3 lg:mt-16">
-          <CtaButton href="/voce-em-100-versoes/checkout">
+          <CtaButton href="/meu-ensaio-de-natal/checkout">
             Quero o meu resultado
             <ArrowRight className="transition-transform group-hover:translate-x-1" />
           </CtaButton>

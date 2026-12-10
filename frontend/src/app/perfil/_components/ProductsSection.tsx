@@ -36,7 +36,10 @@ export default function ProductsSection({
               key={id}
               className="bg-cartao grid overflow-hidden rounded-xl ring-1 ring-white/10 sm:grid-cols-[18rem_minmax(0,1fr)]"
             >
-              <div className="bg-fundo2 relative isolate flex items-center justify-center overflow-hidden px-6 pt-12 pb-16">
+              <div
+                data-tema={doConfig?.tema}
+                className="bg-fundo2 relative isolate flex items-center justify-center overflow-hidden px-6 pt-12 pb-16"
+              >
                 <div
                   aria-hidden="true"
                   className="bg-marca/25 absolute top-1/2 left-1/2 -z-10 size-56 -translate-1/2 rounded-full blur-[80px]"

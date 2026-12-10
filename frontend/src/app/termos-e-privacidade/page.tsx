@@ -17,7 +17,7 @@ import { TERMOS_DE_USO } from "./_components/TermosDeUso";
 export const metadata: Metadata = {
   title: "Termos de Uso e Política de Privacidade | LowTec",
   description:
-    "Regras de compra e uso do e-book Você em 100 versões e como a LowTec trata os seus dados pessoais, conforme o Código de Defesa do Consumidor e a LGPD.",
+    "Regras de compra e uso dos e-books da LowTec e como a LowTec trata os seus dados pessoais, conforme o Código de Defesa do Consumidor e a LGPD.",
   alternates: { canonical: LEGAL_ROTA },
 };
 
@@ -31,7 +31,7 @@ const DOCUMENTOS = [
 ] as const;
 
 const RESUMO = [
-  "Você compra uma licença pessoal do e-book: pode usar os prompts à vontade, mas não pode revender nem compartilhar o arquivo.",
+  "Cada e-book é uma licença pessoal: você pode usar os prompts à vontade, mas não pode revender nem compartilhar o arquivo.",
   "Você tem 7 dias, a partir da compra, para desistir e receber 100% do valor de volta.",
   "As ferramentas de IA, como ChatGPT e Gemini, são de outras empresas e não estão incluídas no preço.",
   "As fotos que você envia para a IA não passam pela LowTec.",

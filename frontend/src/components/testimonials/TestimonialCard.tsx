@@ -25,7 +25,7 @@ export default function TestimonialCard({
   return (
     <figure
       className={cn(
-        "bg-cartao ring-marca/15 hover:ring-marca/40 flex h-full flex-col justify-between gap-6 rounded-lg p-6 ring-1 inset-shadow-[0_-20px_60px_-20px_rgba(73,229,16,0.12)] transition-shadow duration-300",
+        "bg-cartao ring-marca/15 hover:ring-marca/40 flex h-full flex-col justify-between gap-6 rounded-lg p-6 ring-1 inset-shadow-[0_-20px_60px_-20px_color-mix(in_oklab,var(--marca)_12%,transparent)] transition-shadow duration-300",
         className,
       )}
     >

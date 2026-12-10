@@ -23,7 +23,7 @@ export default function AuthPageShell({ children }: { children: ReactNode }) {
             alt=""
             width={448}
             height={337}
-            priority
+            loading="eager"
             className="h-12 w-auto"
           />
         </Link>

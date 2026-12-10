@@ -11,10 +11,9 @@ export const TERMOS_DE_USO: readonly Clausula[] = [
     conteudo: (
       <>
         <p>
-          A <strong>LowTec</strong> vende o e-book{" "}
-          <strong>Você em 100 versões</strong> no site {new URL(siteUrl).host}.
-          Os dados do fornecedor, exigidos pelo Decreto nº 7.962/2013 (art. 2º),
-          são:
+          A <strong>LowTec</strong> vende produtos digitais no site{" "}
+          {new URL(siteUrl).host}. Os dados do fornecedor, exigidos pelo Decreto
+          nº 7.962/2013 (art. 2º), são:
         </p>
         <DadosEmpresa />
       </>
@@ -26,7 +25,7 @@ export const TERMOS_DE_USO: readonly Clausula[] = [
     conteudo: (
       <>
         <p>
-          Ao criar uma conta ou comprar o e-book, você declara que leu e
+          Ao criar uma conta ou comprar um produto, você declara que leu e
           concorda com estes Termos de Uso e com a{" "}
           <a href="#privacidade">Política de Privacidade</a>. Se não concordar,
           não use o site.
@@ -42,15 +41,18 @@ export const TERMOS_DE_USO: readonly Clausula[] = [
   },
   {
     id: "termos-produto",
-    titulo: "O produto",
+    titulo: "Os e-books",
     conteudo: (
       <>
         <p>
-          O <strong>Você em 100 versões</strong> é um e-book digital, em PDF,
-          com 100 prompts prontos, organizados em 5 categorias e 4 formatos de
-          imagem, para você gerar imagens realistas a partir da sua própria foto
-          em ferramentas de inteligência artificial (IA). Os prompts são
-          escritos em inglês e vêm prontos para copiar e colar.
+          Os e-books da LowTec são digitais, em PDF, com prompts prontos para
+          você gerar imagens realistas a partir da sua própria foto em
+          ferramentas de inteligência artificial (IA). Os prompts vêm prontos
+          para copiar e colar.
+        </p>
+        <p>
+          Cada e-book é vendido separadamente, e a página de cada um mostra,
+          antes da compra, o tema e a quantidade de prompts que ele traz.
         </p>
         <p>
           O preço, os descontos e as formas de pagamento aparecem no checkout
@@ -59,7 +61,7 @@ export const TERMOS_DE_USO: readonly Clausula[] = [
         </p>
         <p>
           <strong>
-            O e-book não inclui acesso a nenhuma ferramenta de IA.
+            Os e-books não incluem acesso a nenhuma ferramenta de IA.
           </strong>{" "}
           Para usar os prompts, você precisa de uma conta em uma ferramenta de
           outra empresa, como ChatGPT, Gemini ou Grok, que pode ser gratuita com
@@ -158,8 +160,8 @@ export const TERMOS_DE_USO: readonly Clausula[] = [
     conteudo: (
       <>
         <p>
-          Os textos, os prompts, as imagens de exemplo e o projeto gráfico do
-          e-book são obras protegidas pela Lei de Direitos Autorais (Lei nº
+          Os textos, os prompts, as imagens de exemplo e o projeto gráfico dos
+          e-books são obras protegidas pela Lei de Direitos Autorais (Lei nº
           9.610/1998, art. 7º) e pertencem à LowTec ou a quem os licenciou para
           ela.
         </p>
@@ -272,11 +274,11 @@ export const TERMOS_DE_USO: readonly Clausula[] = [
           enviamos o arquivo por outro meio.
         </p>
         <p>
-          A LowTec responde pelo e-book e pelo funcionamento do site, nos termos
-          do Código de Defesa do Consumidor. Não responde pelo uso que você ou
-          outras pessoas fizerem das imagens geradas, nem por falhas, cobranças
-          ou mudanças nas ferramentas de IA de outras empresas, que não
-          controlamos.
+          A LowTec responde pelos e-books e pelo funcionamento do site, nos
+          termos do Código de Defesa do Consumidor. Não responde pelo uso que
+          você ou outras pessoas fizerem das imagens geradas, nem por falhas,
+          cobranças ou mudanças nas ferramentas de IA de outras empresas, que
+          não controlamos.
         </p>
       </>
     ),
@@ -288,10 +290,11 @@ export const TERMOS_DE_USO: readonly Clausula[] = [
       <>
         <p>
           Você pode pedir a exclusão da sua conta a qualquer momento pelo e-mail{" "}
-          <EmailAtendimento />. Depois disso, o e-book deixa de ficar disponível
-          na Área do Usuário, então baixe o arquivo antes, se quiser mantê-lo.
-          Alguns dados da compra continuam guardados pelo prazo legal, como
-          explica a <a href="#privacidade-retencao">Política de Privacidade</a>.
+          <EmailAtendimento />. Depois disso, os produtos comprados deixam de
+          ficar disponíveis na Área do Usuário, então baixe os arquivos antes,
+          se quiser mantê-los. Alguns dados da compra continuam guardados pelo
+          prazo legal, como explica a{" "}
+          <a href="#privacidade-retencao">Política de Privacidade</a>.
         </p>
         <p>
           Podemos suspender ou encerrar contas que violem estes termos, como em

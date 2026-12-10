@@ -1,18 +1,9 @@
-import type { StaticImageData } from "next/image";
-
 import { OFFER } from "@/constants/offer";
-import type { Produto } from "@/types/produto";
-import capaVoceEm100Versoes from "@public/Capa_Voce_Em_Cem_Versoes.png";
+import capaVoceEm100Versoes from "@public/voce-em-100-versoes/Capa_Voce_Em_Cem_Versoes.png";
 import capaMeuEnsaioDeNatal from "@public/meu-ensaio-de-natal/Capa_Meu_Ensaio_De_Natal.png";
-
-interface ProdutoLoja extends Produto {
-  landing: string;
-  tema?: string;
-  capa?: StaticImageData;
-  // O model Produto não tem descrição: o texto da Área do Usuário fica aqui.
-  descricao?: string;
-  inclusos?: readonly string[];
-}
+import logoMeuEnsaioDeNatal from "@public/meu-ensaio-de-natal/LowTec_Natal.png";
+import logoSubmark from "@public/logo_submark.svg";
+import type { ProdutoLoja } from "@/types/produto";
 
 export const PRODUCTS: Record<string, ProdutoLoja> = {
   "voce-em-100-versoes": {
@@ -20,18 +11,20 @@ export const PRODUCTS: Record<string, ProdutoLoja> = {
     name: "Você em 100 versões",
     valor: "49.99",
     discount: "22.00",
-    landing: "/",
+    landing: "/voce-em-100-versoes",
+    logo: logoSubmark,
     capa: capaVoceEm100Versoes,
     descricao:
       "100 prompts organizados por categoria para transformar você em 100 versões diferentes.",
     inclusos: OFFER["voce-em-100-versoes"].includes,
   },
   "meu-ensaio-de-natal": {
-    id: "e5e5d512-25a3-4f25-8c8f-740aa800e2c7",
-    name: "Meu ensaio de Natal",
+    id: "7f3a9c21-6b84-4e2d-a510-8c7f2b9d634e",
+    name: "Meu Ensaio de Natal",
     valor: "32.50",
     discount: "15.60",
     landing: "/meu-ensaio-de-natal",
+    logo: logoMeuEnsaioDeNatal,
     capa: capaMeuEnsaioDeNatal,
     descricao:
       "Prompts prontos para transformar uma foto sua em um ensaio de Natal com cara de estúdio, preservando o seu rosto.",

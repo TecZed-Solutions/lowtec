@@ -7,15 +7,15 @@ import {
 } from "lucide-react";
 
 import CtaButton from "@/components/CtaButton";
+import Header from "@/components/Header";
 import { PRODUCTS } from "@/config/product";
 import { formatarMoeda } from "@/lib/utils";
 
-import Header from "./Header";
 import HeroPattern from "./HeroPattern";
 import ProductShowcase from "./ProductShowcase";
 
-const produto = PRODUCTS["meu-ensaio-de-natal"];
-const temDesconto = Number(produto.discount) > 0;
+const PRODUCT = PRODUCTS["voce-em-100-versoes"];
+const temDesconto = Number(PRODUCT.discount) > 0;
 
 const items = [
   {
@@ -49,6 +49,7 @@ export default function Hero() {
     >
       <HeroPattern />
 
+      {/* Brilho atrás do showcase */}
       <div
         aria-hidden="true"
         className="bg-marca/15 pointer-events-none absolute -top-48 -left-64 -z-10 hidden h-128 w-lg rounded-full blur-[120px] lg:block"
@@ -60,7 +61,7 @@ export default function Hero() {
       />
 
       <div className="relative z-10 mx-auto flex min-h-svh max-w-7xl flex-col px-6 py-8">
-        <Header />
+        <Header produto={PRODUCT} />
 
         <div className="grid flex-1 items-center gap-14 py-12 lg:grid-cols-2 lg:gap-16">
           <div className="motion-safe:animate-fade-in-left flex flex-col items-center gap-7 lg:items-start">
@@ -68,16 +69,16 @@ export default function Hero() {
               id="hero-title"
               className="font-display text-text1 text-center text-[clamp(2.5rem,6.5vw,4.75rem)] leading-[0.95] font-black tracking-tight italic lg:text-left"
             >
-              Ensaio de Natal <br />
+              Reinvente-se <br />
               <span className="from-marca to-text1 bg-linear-to-r bg-clip-text pr-2 text-transparent">
                 com uma única foto sua.
               </span>
             </h1>
 
             <p className="text-text2 max-w-xl text-center text-lg leading-relaxed lg:text-left">
-              Com prompts prontos, uma foto sua vira um ensaio natalino com cara
-              de estúdio, pronto para postar e enviar para quem você ama,
-              preservando o seu rosto. É só escolher, copiar e colar na IA.
+              Com 100 prompts prontos, uma foto sua vira retrato de LinkedIn,
+              viagem pelo mundo, ensaio de luxo ou cena de filme, preservando o
+              seu rosto. É só escolher, copiar e colar na IA.
             </p>
 
             <div className="motion-safe:animate-fade-in-up flex flex-col items-center gap-7 lg:items-start">
@@ -85,25 +86,25 @@ export default function Hero() {
                 <p className="text-text3 flex flex-wrap items-baseline justify-center gap-x-2 text-sm lg:justify-start">
                   {temDesconto && (
                     <span>
-                      De <s>{formatarMoeda(produto.valor)}</s> por
+                      De <s>{formatarMoeda(PRODUCT.valor)}</s> por
                     </span>
                   )}
                   <span className="font-display text-marca text-3xl leading-none font-black tracking-tight italic">
-                    {formatarMoeda(produto.valor, produto.discount)}
+                    {formatarMoeda(PRODUCT.valor, PRODUCT.discount)}
                   </span>
                 </p>
 
-                <CtaButton href="/meu-ensaio-de-natal/checkout">
-                  Quero meu ensaio
+                <CtaButton href="/voce-em-100-versoes/checkout">
+                  Adquirir agora
                   <ArrowRight className="transition-transform group-hover:translate-x-1" />
                 </CtaButton>
               </div>
 
-              <div className="grid w-full max-w-lg grid-cols-2 gap-3">
-                {items.map((item) => {
+              <div className="grid w-full max-w-lg grid-cols-2 gap-3 sm:grid-cols-2">
+                {items.map((item, index) => {
                   const Icon = item.icon;
                   return (
-                    <div key={item.title} className="flex items-center gap-3">
+                    <div key={index} className="flex items-center gap-3">
                       <div className="bg-marca/10 text-marca flex size-9 shrink-0 items-center justify-center rounded-full">
                         <Icon className="size-4" />
                       </div>

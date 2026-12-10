@@ -4,10 +4,46 @@ import Image from "next/image";
 import { useEffect, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
-import { FAQ } from "@/constants/faq";
 import { messageIn } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import logoSubmark from "@public/logo_submark.svg";
+
+const FAQ = [
+  {
+    question: "Preciso saber usar IA?",
+    answer:
+      "Não. Você escolhe a categoria, copia o prompt pronto, envia a sua foto e cola na IA. Câmera, pose, luz, fundo e acabamento já vêm definidos.",
+  },
+  {
+    question: "Funciona em quais IAs?",
+    answer:
+      "No ChatGPT, no Gemini, no Grok e em qualquer outra IA que aceite uma foto de referência junto com o texto.",
+  },
+  {
+    question: "O resultado vai parecer comigo?",
+    answer:
+      "Todo prompt contém uma seção específica sobre como preservar o rosto, que orienta a IA a preservar o seu rosto. O resultado final também depende da IA escolhida e da foto enviada.",
+  },
+  {
+    question: "Que foto devo enviar?",
+    answer:
+      "Prefira uma foto nítida, com o rosto bem iluminado e sem óculos escuros ou objetos cobrindo o rosto.",
+  },
+  {
+    question: "Preciso pagar alguma IA?",
+    answer:
+      "O e-book não inclui assinatura de IA. Você usa a ferramenta que preferir; algumas oferecem uso gratuito, com limites.",
+  },
+  {
+    question: "Como recebo o e-book?",
+    answer:
+      "Assim que o pagamento é confirmado, o e-book fica disponível para download na sua Área do Usuário.",
+  },
+  {
+    question: "Quais as formas de pagamento?",
+    answer: "Pix ou cartão, em um checkout seguro.",
+  },
+] as const;
 
 function Bubble({
   from,

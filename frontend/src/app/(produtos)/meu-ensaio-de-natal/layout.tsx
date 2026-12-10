@@ -1,7 +1,5 @@
 import LembrarProduto from "@/components/LembrarProduto";
 
-import "./tema.css";
-
 export default function MeuEnsaioDeNatalLayout({
   children,
 }: {

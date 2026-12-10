@@ -1,9 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { Pause, Play } from "lucide-react";
-import Autoplay from "embla-carousel-autoplay";
 
 import {
   Carousel,
@@ -13,71 +12,63 @@ import {
   CarouselPrevious,
   type CarouselApi,
 } from "@/components/ui/carousel";
-import proof1 from "@public/prompt-showcase/proof_1.png";
-import proof2 from "@public/prompt-showcase/proof_2.png";
-import proof3 from "@public/prompt-showcase/proof_3.png";
-import proof4 from "@public/prompt-showcase/proof_4.png";
+import proof1 from "@public/voce-em-100-versoes/prompt-showcase/proof_1.png";
+import proof2 from "@public/voce-em-100-versoes/prompt-showcase/proof_2.png";
+import proof3 from "@public/voce-em-100-versoes/prompt-showcase/proof_3.png";
+import proof4 from "@public/voce-em-100-versoes/prompt-showcase/proof_4.png";
+
+import Autoplay from "embla-carousel-autoplay";
 
 const CATEGORIES = [
   {
-    id: "arvore",
-    label: "Árvore",
+    id: "fantasia",
+    label: "Fantasia",
     image: proof1,
     prompt:
-      "Transforme sua foto em um retrato aconchegante ao lado de uma árvore de Natal iluminada, com luzes desfocadas ao fundo e clima de noite de festa.",
+      "Transforme sua aparência em um poderoso guerreiro nórdico, com vestimentas medievais, espada ornamentada e uma atmosfera cinematográfica sombria.",
   },
   {
-    id: "neve",
-    label: "Neve",
+    id: "viagem",
+    label: "Viagem",
     image: proof2,
     prompt:
-      "Coloque você em uma rua coberta de neve, com casaco de inverno, flocos caindo e a luz dourada das vitrines decoradas.",
+      "Transforme sua foto de referência em um retrato realista em uma paisagem montanhosa coberta de neve, com iluminação natural e estilo fotográfico espontâneo.",
   },
   {
-    id: "lareira",
-    label: "Lareira",
+    id: "lifestyle",
+    label: "Lifestyle",
     image: proof3,
     prompt:
-      "Crie um retrato intimista em frente à lareira, com meias penduradas, manta xadrez e a luz quente do fogo iluminando o rosto.",
+      "Explore um visual urbano e despojado ao lado de um carro esportivo, com iluminação neon e uma atmosfera noturna cinematográfica.",
   },
   {
-    id: "estudio",
-    label: "Estúdio",
+    id: "angulos",
+    label: "Ângulos",
     image: proof4,
     prompt:
-      "Monte um ensaio de estúdio com fundo vermelho, gorro de Papai Noel, presentes ao redor e iluminação suave de revista.",
+      "Experimente uma perspectiva criativa com lente fisheye, distorção angular marcante, poses expressivas e um estilo editorial de moda.",
   },
 ] as const;
-
-const MENOS_MOVIMENTO = "(prefers-reduced-motion: reduce)";
-
-function assinarMovimento(aviso: () => void) {
-  const media = window.matchMedia(MENOS_MOVIMENTO);
-  media.addEventListener("change", aviso);
-  return () => media.removeEventListener("change", aviso);
-}
 
 export default function ProductShowcase() {
   const [api, setApi] = useState<CarouselApi>();
   const [activeIndex, setActiveIndex] = useState(0);
-  const [escolha, setEscolha] = useState<boolean | null>(null);
-  const menosMovimento = useSyncExternalStore(
-    assinarMovimento,
-    () => window.matchMedia(MENOS_MOVIMENTO).matches,
-    () => false,
-  );
+  const [playing, setPlaying] = useState(true);
+  const [copied, setCopied] = useState(false);
 
   const [autoplay] = useState(() =>
     Autoplay({ delay: 5000, stopOnInteraction: false }),
   );
 
   const active = CATEGORIES[activeIndex];
-  const playing = escolha ?? !menosMovimento;
 
   useEffect(() => {
     if (!api) return;
 
-    const onSelect = () => setActiveIndex(api.selectedScrollSnap());
+    const onSelect = () => {
+      setActiveIndex(api.selectedScrollSnap());
+      setCopied(false);
+    };
 
     api.on("select", onSelect);
     return () => {
@@ -85,17 +76,32 @@ export default function ProductShowcase() {
     };
   }, [api]);
 
+  // Respeita prefers-reduced-motion
   useEffect(() => {
     if (!api) return;
 
-    if (playing) autoplay.play();
-    else autoplay.stop();
-  }, [api, autoplay, playing]);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      autoplay.stop();
+      setPlaying(false);
+    }
+  }, [api, autoplay]);
 
-  const togglePlay = () => setEscolha(!playing);
+  // Volta o botão "Copiado" ao normal
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  const togglePlay = () => {
+    if (playing) autoplay.stop();
+    else autoplay.play();
+    setPlaying(!playing);
+  };
 
   return (
-    <div className="relative isolate drop-shadow-[0_30px_60px_color-mix(in_oklab,var(--marca)_14%,transparent)]">
+    <div className="relative isolate drop-shadow-[0_30px_60px_rgba(73,229,16,0.14)]">
+      {/* Moldura deslocada para dar profundidade */}
       <div
         aria-hidden="true"
         className="border-marca/40 absolute inset-0 -z-10 translate-x-3 translate-y-3 rounded-lg border border-dashed"
@@ -139,7 +145,7 @@ export default function ProductShowcase() {
           <div className="flex items-start justify-between gap-3">
             <div
               role="tablist"
-              aria-label="Tema do prompt"
+              aria-label="Categoria do prompt"
               className="flex flex-wrap gap-2"
             >
               {CATEGORIES.map((category, index) => {
@@ -163,6 +169,7 @@ export default function ProductShowcase() {
                   >
                     {category.label}
 
+                    {/* Barra de progresso do autoplay */}
                     {isActive && playing && (
                       <span
                         key={`${active.id}-${playing}`}

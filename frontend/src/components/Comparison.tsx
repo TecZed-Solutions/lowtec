@@ -34,13 +34,17 @@ export default function Comparison({
         handle={
           <ReactCompareSliderHandle
             style={{ "--rcs-handle-color": "var(--marca)" } as CSSProperties}
-            linesStyle={{ boxShadow: "0 0 12px rgba(73, 229, 16, 0.7)" }}
+            linesStyle={{
+              boxShadow:
+                "0 0 12px color-mix(in oklab, var(--marca) 70%, transparent)",
+            }}
             buttonStyle={{
               width: "3rem",
               height: "3rem",
               color: "var(--marca)",
               backgroundColor: "rgba(5, 5, 5, 0.6)",
-              boxShadow: "0 0 24px rgba(73, 229, 16, 0.5)",
+              boxShadow:
+                "0 0 24px color-mix(in oklab, var(--marca) 50%, transparent)",
             }}
           />
         }
@@ -69,7 +73,7 @@ export default function Comparison({
           Antes
         </span>
 
-        <span className="bg-marca font-ui text-fundo rounded-sm px-3 py-1 text-xs font-bold tracking-widest uppercase shadow-[0_0_20px_rgba(73,229,16,0.5)]">
+        <span className="bg-marca font-ui text-fundo rounded-sm px-3 py-1 text-xs font-bold tracking-widest uppercase shadow-[0_0_20px_color-mix(in_oklab,var(--marca)_50%,transparent)]">
           Depois
         </span>
       </div>

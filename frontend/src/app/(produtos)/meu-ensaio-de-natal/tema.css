@@ -1,4 +1,5 @@
-:root:has(.tema-natal) {
+:root:has(.tema-natal),
+[data-tema="tema-natal"] {
   --marca: #ff3b47;
   --marca1: #8c1219;
 

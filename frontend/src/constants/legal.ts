@@ -36,7 +36,7 @@ export const DADOS_COLETADOS = [
   },
   {
     dado: "Dados da compra",
-    quando: "Ao comprar o e-book.",
+    quando: "Ao comprar um produto.",
     finalidade:
       "Registrar o pedido (produto, valor, desconto, data, situação, forma de pagamento e códigos da transação), liberar o acesso, mostrar o seu histórico, atender reembolsos e cumprir obrigações fiscais.",
     base: "Execução de contrato e obrigação legal (art. 7º, V e II).",
@@ -80,7 +80,7 @@ export const OPERADORES = [
     nome: "Cloudflare (R2)",
     finalidade: "Armazenar arquivos.",
     dados:
-      "Sua foto de perfil, se você enviar uma. O arquivo do e-book também fica guardado lá.",
+      "Sua foto de perfil, se você enviar uma. Os arquivos dos produtos também ficam guardados lá.",
   },
   {
     nome: "Provedores de hospedagem",

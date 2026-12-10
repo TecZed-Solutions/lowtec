@@ -1,7 +1,8 @@
 import { ArrowRight } from "lucide-react";
 
 import CtaButton from "@/components/CtaButton";
-import FaqChat from "@/components/faq/FaqChat";
+
+import FaqChat from "./FaqChat";
 
 export default function Faq() {
   return (
@@ -32,8 +33,8 @@ export default function Faq() {
             conversa.
           </p>
 
-          <CtaButton href="/voce-em-100-versoes/checkout">
-            Quero o e-book
+          <CtaButton href="/meu-ensaio-de-natal/checkout">
+            Quero meu ensaio
             <ArrowRight className="transition-transform group-hover:translate-x-1" />
           </CtaButton>
         </div>
