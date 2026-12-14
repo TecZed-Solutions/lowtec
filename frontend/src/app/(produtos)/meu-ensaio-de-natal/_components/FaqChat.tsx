@@ -12,12 +12,12 @@ const FAQ = [
   {
     question: "Preciso saber usar IA?",
     answer:
-      "Não. Você escolhe a categoria, copia o prompt pronto, envia a sua foto e cola na IA. Cenário, pose, luz e acabamento já vêm definidos.",
+      "Não. Você escolhe a categoria, copia o prompt pronto, envia as fotos e cola na IA. Cenário, pose, luz e acabamento já vêm definidos.",
   },
   {
     question: "Dá para fazer foto em casal ou em família?",
     answer:
-      "Sim. Além das fotos individuais, o e-book tem categorias de foto em casal e em família, e ainda 20 prompts bônus para fotos infantis.",
+      "Sim. Além das fotos individuais, o e-book tem prompts para casal, para família em dupla, trio ou quarteto e para fotos infantis.",
   },
   {
     question: "Funciona em quais IAs?",
@@ -27,12 +27,12 @@ const FAQ = [
   {
     question: "O resultado vai parecer comigo?",
     answer:
-      "Os prompts orientam a IA a preservar o seu rosto. O resultado final também depende da IA escolhida e da foto enviada.",
+      "Os prompts orientam a IA a preservar o seu rosto, mas cada imagem é única e pequenas variações são normais. Se o rosto não ficar parecido, tente de novo ou use outra foto.",
   },
   {
     question: "Que foto devo enviar?",
     answer:
-      "Prefira uma foto nítida, com os rostos bem iluminados e sem óculos escuros ou objetos cobrindo o rosto.",
+      "Uma foto de cada pessoa que vai aparecer: uma nos prompts individuais e infantis, duas no casal (ou uma das duas juntas) e uma por pessoa na família. Prefira fotos de frente, nítidas, com luz natural e sem óculos escuros, boné ou filtro.",
   },
   {
     question: "Preciso pagar alguma IA?",

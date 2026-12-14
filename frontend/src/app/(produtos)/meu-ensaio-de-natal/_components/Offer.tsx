@@ -65,7 +65,7 @@ export default function Offer() {
                   </span>
                 </h2>
                 <p className="text-text2 mt-4 leading-relaxed">
-                  Leve os 120 prompts e crie as fotos de Natal de toda a
+                  Leve os 165 prompts e crie as fotos de Natal de toda a
                   família, sem sair de casa.
                 </p>
               </div>

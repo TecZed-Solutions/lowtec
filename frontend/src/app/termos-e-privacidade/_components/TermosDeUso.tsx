@@ -46,9 +46,10 @@ export const TERMOS_DE_USO: readonly Clausula[] = [
       <>
         <p>
           Os e-books da LowTec são digitais, em PDF, com prompts prontos para
-          você gerar imagens realistas a partir da sua própria foto em
-          ferramentas de inteligência artificial (IA). Os prompts vêm prontos
-          para copiar e colar.
+          você gerar imagens realistas a partir de fotos suas ou de outras
+          pessoas, como nos ensaios em casal e em família, em ferramentas de
+          inteligência artificial (IA). Os prompts vêm prontos para copiar e
+          colar.
         </p>
         <p>
           Cada e-book é vendido separadamente, e a página de cada um mostra,
@@ -204,8 +205,8 @@ export const TERMOS_DE_USO: readonly Clausula[] = [
     conteudo: (
       <>
         <p>
-          Os prompts foram feitos para você criar imagens a partir da sua
-          própria foto. Ao usá-los, você se compromete a:
+          Os prompts usam fotos reais: a sua e, em alguns e-books, as de outras
+          pessoas. Ao usá-los, você se compromete a:
         </p>
         <Lista>
           <li>
@@ -251,9 +252,9 @@ export const TERMOS_DE_USO: readonly Clausula[] = [
         </p>
         <p>
           O resultado de cada imagem depende da ferramenta, da versão dela e da
-          foto enviada. A semelhança com o seu rosto pode variar, e às vezes é
-          preciso gerar a imagem de novo. Essas ferramentas também podem mudar,
-          passar a cobrar ou recusar certos pedidos por decisão própria.
+          foto enviada. A semelhança com os rostos das fotos pode variar, e às
+          vezes é preciso gerar a imagem de novo. Essas ferramentas também podem
+          mudar, passar a cobrar ou recusar certos pedidos por decisão própria.
         </p>
         <p>
           Nada disso afasta os seus direitos de consumidor: se o e-book não

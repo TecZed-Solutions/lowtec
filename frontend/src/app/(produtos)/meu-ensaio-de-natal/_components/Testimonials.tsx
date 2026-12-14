@@ -4,8 +4,8 @@ import CtaButton from "@/components/CtaButton";
 import PrintCard from "@/components/testimonials/PrintCard";
 import TestimonialCard from "@/components/testimonials/TestimonialCard";
 import { Marquee } from "@/components/ui/marquee";
-import resultsAfter from "@public/voce-em-100-versoes/results/after.png";
-import resultsBefore from "@public/voce-em-100-versoes/results/before.jpg";
+import resultsAfter from "@public/meu-ensaio-de-natal/results/after.png";
+import resultsBefore from "@public/meu-ensaio-de-natal/results/before.jpg";
 
 const TESTIMONIALS = [
   {
@@ -29,13 +29,13 @@ const TESTIMONIALS = [
 const BEFORE_AFTER = [
   {
     src: resultsBefore,
-    alt: "Foto original: selfie simples, de frente, tirada em casa",
+    alt: "Foto original: retrato em pé, de frente, na escadaria de um prédio histórico",
     badge: "Antes",
     highlight: false,
   },
   {
     src: resultsAfter,
-    alt: "Resultado: a mesma pessoa como sobrevivente em uma cena de terror em preto e branco, diante de uma janela de vidro fosco marcada por mãos",
+    alt: "Resultado: a mesma pessoa de suéter de tricô, tocando um enfeite numa árvore de Natal iluminada",
     badge: "Depois",
     highlight: true,
   },

@@ -70,14 +70,15 @@ export default function Hero() {
             >
               Ensaio de Natal <br />
               <span className="from-marca to-text1 bg-linear-to-r bg-clip-text pr-2 text-transparent">
-                com uma única foto sua.
+                com as suas fotos.
               </span>
             </h1>
 
             <p className="text-text2 max-w-xl text-center text-lg leading-relaxed lg:text-left">
-              Com prompts prontos, uma foto sua vira um ensaio natalino com cara
-              de estúdio, pronto para postar e enviar para quem você ama,
-              preservando o seu rosto. É só escolher, copiar e colar na IA.
+              Com prompts prontos, uma foto de cada pessoa vira um ensaio
+              natalino com cara de estúdio, pronto para postar e enviar para
+              quem você ama, preservando cada rosto. É só escolher, copiar e
+              colar na IA.
             </p>
 
             <div className="motion-safe:animate-fade-in-up flex flex-col items-center gap-7 lg:items-start">

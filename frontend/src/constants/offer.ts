@@ -12,10 +12,10 @@ export const OFFER = {
     ],
   },
   "meu-ensaio-de-natal": {
-    badge: "120 prompts",
+    badge: "165 prompts",
     checkoutHref: "/meu-ensaio-de-natal/checkout",
     includes: [
-      "120 prompts natalinos prontos para copiar e colar",
+      "165 prompts natalinos prontos para copiar e colar",
       "Ensaio de Natal com cara de estúdio, preservando o seu rosto",
       "Funciona no ChatGPT, Gemini, Grok e outras IAs com foto",
       "Acesso imediato ao e-book, a tempo do Natal",

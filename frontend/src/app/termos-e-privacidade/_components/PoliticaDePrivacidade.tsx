@@ -60,11 +60,11 @@ export const POLITICA_DE_PRIVACIDADE: readonly Clausula[] = [
       <>
         <Lista>
           <li>
-            <strong>As fotos que você envia para a IA.</strong> Você envia a sua
-            foto e cola o prompt direto na ferramenta escolhida (ChatGPT, Gemini
-            ou outra). Essas fotos não passam pela LowTec: quem as trata é a
-            empresa dona da ferramenta, segundo a política de privacidade dela,
-            que recomendamos que você leia.
+            <strong>As fotos que você envia para a IA.</strong> Você envia as
+            fotos e cola o prompt direto na ferramenta escolhida (ChatGPT,
+            Gemini ou outra). Essas fotos não passam pela LowTec: quem as trata
+            é a empresa dona da ferramenta, segundo a política de privacidade
+            dela, que recomendamos que você leia.
           </li>
           <li>
             <strong>Os dados do seu cartão.</strong> Você os informa direto à

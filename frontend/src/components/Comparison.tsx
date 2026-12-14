@@ -7,16 +7,22 @@ import {
   ReactCompareSliderHandle,
 } from "react-compare-slider";
 
+import { cn } from "@/lib/utils";
+
 interface ComparisonProps {
   imageOne: StaticImageData;
   imageTwo: StaticImageData;
   sizes: string;
+  imageOneStyle?: string;
+  imageTwoStyle?: string;
 }
 
 export default function Comparison({
   imageOne,
   imageTwo,
   sizes,
+  imageOneStyle,
+  imageTwoStyle,
 }: ComparisonProps) {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -53,7 +59,10 @@ export default function Comparison({
             src={imageOne}
             alt="Antes"
             sizes={sizes}
-            className="block size-full max-w-full object-cover"
+            className={cn(
+              "block size-full max-w-full object-cover",
+              imageOneStyle,
+            )}
           />
         }
         itemTwo={
@@ -61,7 +70,10 @@ export default function Comparison({
             src={imageTwo}
             alt="Depois"
             sizes={sizes}
-            className="block size-full max-w-full object-cover"
+            className={cn(
+              "block size-full max-w-full object-cover",
+              imageTwoStyle,
+            )}
           />
         }
       />

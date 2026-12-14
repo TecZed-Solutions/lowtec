@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   ArrowRight,
+  Baby,
   Heart,
   LayoutGrid,
   ListOrdered,
@@ -27,13 +28,14 @@ const PRODUCT = PRODUCTS["meu-ensaio-de-natal"];
 const CATEGORIES = [
   { icon: UserRound, label: "Foto individual" },
   { icon: Heart, label: "Foto em casal" },
-  { icon: UsersRound, label: "Foto em família" },
+  { icon: UsersRound, label: "Foto em família (dupla, trio ou quarteto)" },
+  { icon: Baby, label: "Foto infantil" },
 ] as const;
 
 const STEPS = [
   "Escolha a categoria",
   "Copie o prompt",
-  "Envie sua foto e cole na IA",
+  "Envie as fotos e cole na IA",
 ] as const;
 
 const TOOLS = [
@@ -96,7 +98,7 @@ export default function Solution() {
           <p className="text-text2 text-lg leading-relaxed text-balance">
             Por isso reunimos em um e-book prompts de Natal completos,
             organizados por categoria e prontos para colar. Você só escolhe o
-            ensaio e envia a sua foto.
+            ensaio e envia as fotos.
           </p>
         </div>
 
@@ -111,10 +113,10 @@ export default function Solution() {
 
             <div className="text-center">
               <p className="font-display text-marca text-6xl leading-none font-black tracking-tight italic">
-                <span className="sr-only">120</span>
+                <span className="sr-only">165</span>
                 <span aria-hidden="true">
                   <NumberTicker
-                    value={120}
+                    value={165}
                     className="text-marca min-w-[3ch] text-left tracking-tight"
                   />
                 </span>
@@ -129,14 +131,14 @@ export default function Solution() {
             <CardHeader
               icon={LayoutGrid}
               title="Categorias para cada ensaio"
-              description="Sozinho, a dois ou com a família toda: escolha a categoria e aplique na sua foto."
+              description="Sozinho, a dois, com a família ou com as crianças: escolha a categoria e aplique nas suas fotos."
             />
 
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
               {CATEGORIES.map(({ icon: Icon, label }) => (
                 <li
                   key={label}
-                  className="flex items-center gap-3 rounded-md bg-white/5 px-4 py-3 ring-1 ring-white/10 sm:last:col-span-2"
+                  className="flex items-center gap-3 rounded-md bg-white/5 px-4 py-3 ring-1 ring-white/10"
                 >
                   <Icon
                     className="text-marca size-4 shrink-0"
@@ -148,11 +150,6 @@ export default function Solution() {
                 </li>
               ))}
             </ul>
-
-            <p className="text-text3 mt-4 text-sm">
-              100 prompts divididos entre as 3 categorias, mais 20 prompts bônus
-              para fotos infantis.
-            </p>
           </article>
 
           <article className="bg-cartao flex flex-col rounded-lg p-6 ring-1 ring-white/10 lg:p-8">

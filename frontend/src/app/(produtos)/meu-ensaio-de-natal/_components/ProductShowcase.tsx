@@ -23,29 +23,33 @@ const CATEGORIES = [
     id: "individual",
     label: "Individual",
     image: proof1,
+    position: "object-[center_15%]",
     prompt:
-      "Transforme sua foto em um retrato aconchegante ao lado de uma árvore de Natal iluminada, com luzes desfocadas ao fundo e clima de noite de festa.",
+      "De gorro de Papai Noel e vestido vermelho, a pessoa ri enquanto cobre um dos olhos com uma bola brilhante, e a árvore ao fundo se desfaz em luzes douradas.",
   },
   {
     id: "casal",
     label: "Casal",
     image: proof2,
+    position: "object-[center_30%]",
     prompt:
-      "Coloque você em uma rua coberta de neve, com casaco de inverno, flocos caindo e a luz dourada das vitrines decoradas.",
+      "Com tiara de chifres de rena, uma pessoa forma um coração com bengalinhas doces enquanto a outra a abraça por trás, de rosto colado ao dela.",
   },
   {
     id: "familia",
     label: "Família",
     image: proof3,
+    position: "object-center",
     prompt:
-      "Crie um retrato intimista em frente à lareira, com meias penduradas, manta xadrez e a luz quente do fogo iluminando o rosto.",
+      "Reúna a família com pijamas vermelhos estampados com Papai Noel e renas, sentada no tapete diante da árvore iluminada.",
   },
   {
     id: "infantil",
     label: "Infantil",
     image: proof4,
+    position: "object-center",
     prompt:
-      "Monte um ensaio de estúdio com fundo vermelho, gorro de Papai Noel, presentes ao redor e iluminação suave de revista.",
+      "Coloque a criança montada num urso polar de pelúcia com cachecol de tricô, diante de uma lareira branca decorada com laços xadrez.",
   },
 ] as const;
 
@@ -118,7 +122,7 @@ export default function ProductShowcase() {
                     fill
                     fetchPriority={index === 0 ? "auto" : "low"}
                     sizes="(min-width: 31rem) 28rem, calc(100vw - 3rem)"
-                    className="object-cover"
+                    className={`object-cover ${category.position}`}
                   />
                   <div
                     aria-hidden="true"

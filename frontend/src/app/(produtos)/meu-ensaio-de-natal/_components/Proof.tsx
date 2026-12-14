@@ -15,11 +15,13 @@ const EXAMPLE = {
   after: proofAfter,
   fileName: "foto-original.png",
   prompt:
-    "Retrato de Natal em formato horizontal, com a pessoa sentada em uma poltrona de veludo vermelho ao lado de uma árvore de Natal iluminada. Ela veste um suéter de tricô e segura uma caneca fumegante, com um sorriso tranquilo. Ao fundo, a lareira acesa e as luzes do pisca-pisca desfocadas deixam a cena quente e aconchegante.",
+    "Close de Natal aconchegante, com uma pessoa beijando a têmpora da outra de olhos fechados enquanto a abraça. Quem recebe o beijo se recosta com um sorriso sereno e a mão sobre o braço que a envolve. Ao fundo, a árvore vira um mar de luzes douradas desfocadas.",
 } as const;
 
-const ESCALA_COVER_MOBILE =
-  ((5 / 4) * EXAMPLE.after.width) / EXAMPLE.after.height;
+const ESCALA_COVER_MOBILE = Math.max(
+  1,
+  ((5 / 4) * EXAMPLE.after.width) / EXAMPLE.after.height,
+);
 
 const COMPARISON_SIZES = [
   "(min-width: 80rem) 77rem",
@@ -70,11 +72,13 @@ export default function Proof() {
                 className="border-marca/40 absolute inset-0 -z-10 -translate-x-3 -translate-y-3 rounded-lg border border-dashed"
               />
 
-              <div className="relative aspect-4/5 overflow-hidden rounded-lg ring-1 ring-white/10 sm:aspect-video">
+              <div className="relative aspect-video overflow-hidden rounded-lg ring-1 ring-white/10">
                 <Comparison
                   imageOne={EXAMPLE.before}
                   imageTwo={EXAMPLE.after}
                   sizes={COMPARISON_SIZES}
+                  imageOneStyle="object-left sm:object-center"
+                  imageTwoStyle="object-right sm:object-center"
                 />
               </div>
             </div>
