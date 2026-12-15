@@ -75,10 +75,9 @@ export default function Hero() {
             </h1>
 
             <p className="text-text2 max-w-xl text-center text-lg leading-relaxed lg:text-left">
-              Com prompts prontos, uma foto de cada pessoa vira um ensaio
-              natalino com cara de estúdio, pronto para postar e enviar para
-              quem você ama, preservando cada rosto. É só escolher, copiar e
-              colar na IA.
+              O Natal passa, as fotos ficam. Com 165 modelos prontos, uma foto
+              comum de cada pessoa vira um ensaio natalino com cara de estúdio,
+              sem fotógrafo e sem sair de casa.
             </p>
 
             <div className="motion-safe:animate-fade-in-up flex flex-col items-center gap-7 lg:items-start">

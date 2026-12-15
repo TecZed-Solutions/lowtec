@@ -1,64 +1,58 @@
-import {
-  Copy,
-  MessageCircleQuestionMark,
-  RefreshCcw,
-  Repeat,
-  Shuffle,
-} from "lucide-react";
+import { CalendarX, Camera, Hourglass, MapPin, Wallet } from "lucide-react";
 
-import Attempts from "@/components/problem/Attempts";
-import CantRepeat from "@/components/problem/CantRepeat";
-import GenericResults from "@/components/problem/GenericResults";
 import { BentoCard, BentoGrid } from "@/components/ui/bento-grid";
 
-import OneWord from "./OneWord";
-import VaguePrompt from "./VaguePrompt";
+import AgendaLotada from "./AgendaLotada";
+import Deslocamento from "./Deslocamento";
+import FotoTremida from "./FotoTremida";
+import NatalChegando from "./NatalChegando";
+import Orcamento from "./Orcamento";
 
 const PAINS = [
   {
-    name: "Você não sabe o que pedir",
+    name: "Agenda lotada em dezembro",
     description:
-      "Imagina a foto ao lado da árvore, mas não sabe descrever luz, roupa e cenário para a IA.",
-    Icon: MessageCircleQuestionMark,
-    cta: "Quero acertar de primeira",
+      "Os fotógrafos fecham a agenda cedo, e os horários que sobram nunca batem com a rotina da família.",
+    Icon: CalendarX,
+    cta: "Sem agendamento",
     className: "lg:col-span-2",
-    Visual: VaguePrompt,
+    Visual: AgendaLotada,
   },
   {
-    name: "O resultado sai genérico",
+    name: "Estúdio longe de casa",
     description:
-      "A foto de Natal sai com cara de banco de imagens, sem nada que pareça seu.",
-    Icon: Copy,
-    cta: "Quero um ensaio único",
+      "Trânsito, estacionamento e todo mundo arrumado antes mesmo da primeira foto.",
+    Icon: MapPin,
+    cta: "Sem sair de casa",
     className: "lg:col-span-1",
-    Visual: GenericResults,
+    Visual: Deslocamento,
   },
   {
-    name: "Dezenas de tentativas",
+    name: "Mais uma conta no fim do ano",
     description:
-      "Gera, ajusta, gera de novo… e o Natal chega antes da foto ficar pronta.",
-    Icon: RefreshCcw,
-    cta: "Chega de tentativa e erro",
+      "Sessão, edição e fotos extras: o ensaio com fotógrafo pesa no orçamento das festas.",
+    Icon: Wallet,
+    cta: "Sem fotógrafo",
     className: "lg:col-span-1",
-    Visual: Attempts,
+    Visual: Orcamento,
   },
   {
-    name: "Um detalhe muda tudo",
+    name: "Criança que não para quieta",
     description:
-      "Uma palavra diferente no prompt e o clima de Natal some da foto.",
-    Icon: Shuffle,
-    cta: "Quero previsibilidade",
+      "Roupa combinando, sorriso na hora certa e ninguém de olho fechado. Difícil acertar tudo numa sessão só.",
+    Icon: Camera,
+    cta: "Sem pose forçada",
     className: "lg:col-span-1",
-    Visual: OneWord,
+    Visual: FotoTremida,
   },
   {
-    name: "Estilo impossível de repetir",
+    name: "O Natal passa sem a foto",
     description:
-      "Acerta uma foto e não consegue fazer a próxima no mesmo clima.",
-    Icon: Repeat,
-    cta: "Quero um ensaio completo",
+      "E a foto de todos juntos perto da árvore fica, mais uma vez, para o ano que vem.",
+    Icon: Hourglass,
+    cta: "Ainda dá tempo",
     className: "lg:col-span-1",
-    Visual: CantRepeat,
+    Visual: NatalChegando,
   },
 ] as const;
 
@@ -73,17 +67,18 @@ export default function Problem() {
         <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
           <h2
             id="problem-title"
-            className="font-display text-text1 text-[clamp(2rem,4.5vw,3.25rem)] leading-none font-black tracking-tight italic"
+            className="font-display text-text1 text-[clamp(2rem,4.5vw,3.25rem)] leading-none font-black tracking-tight text-balance italic"
           >
-            Você imagina a foto de Natal.{" "}
+            Mais um Natal sem aquela foto em família?{" "}
             <span className="from-marca to-text1 block bg-linear-to-r bg-clip-text pr-2 text-transparent">
-              A IA é que não entende.
+              Ainda dá tempo!
             </span>
           </h2>
 
           <p className="text-text2 text-lg leading-relaxed text-balance">
-            Sem o prompt certo, o ensaio de Natal vira tentativa e erro. Se você
-            já tentou, provavelmente passou por isso:
+            Você queria aquela foto de todos juntos perto da árvore. Mas o
+            ensaio tradicional pede fotógrafo, horário marcado e todo mundo
+            arrumado fora de casa:
           </p>
         </div>
 

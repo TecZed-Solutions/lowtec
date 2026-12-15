@@ -56,9 +56,9 @@ export default function Testimonials() {
             id="testimonials-title"
             className="font-display text-text1 text-[clamp(2rem,4.5vw,3.25rem)] leading-none font-black tracking-tight text-balance italic"
           >
-            O mesmo método que já funciona{" "}
+            Resultados reais de{" "}
             <span className="from-marca to-text1 bg-linear-to-r bg-clip-text pr-2 text-transparent">
-              para os clientes da LowTec.
+              quem já comprou.
             </span>
           </h2>
 

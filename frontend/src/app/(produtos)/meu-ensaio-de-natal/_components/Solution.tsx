@@ -87,11 +87,11 @@ export default function Solution() {
         <div className="mx-auto flex max-w-2xl flex-col items-center gap-4 text-center">
           <h2
             id="solution-title"
-            className="font-display text-text1 text-[clamp(2rem,4.5vw,3.25rem)] leading-none font-black tracking-tight italic"
+            className="font-display text-text1 text-[clamp(2rem,4.5vw,3.25rem)] leading-none font-black tracking-tight text-balance italic"
           >
-            O problema não é a IA.{" "}
+            Sem fotógrafo, sem agendamento{" "}
             <span className="from-marca to-text1 block bg-linear-to-r bg-clip-text pr-2 text-transparent">
-              É o prompt.
+              e sem sair de casa.
             </span>
           </h2>
 
